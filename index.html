@@ -1,0 +1,3064 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#07080A">
+    <title>أخلاقيات الحاسوب — عرض شرائح تفاعلي</title>
+    <!-- خطوط Cairo و Inter و IBM Plex Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================
+           1. نظام الألوان والمتغيرات الديناميكية (Mobile-First Exam Deck)
+        ========================================================= */
+        :root {
+            --bg-page: #07080A;
+            --bg-card: #0C0D0F;
+            --border-card: rgba(255, 255, 255, 0.08);
+            --border-nav: rgba(255, 255, 255, 0.10);
+            --text-primary: #FFFFFF;
+            --text-body: #C2C3C5;
+            --text-muted: #9C9C9D;
+            --text-faint: #6A6B6C;
+            --btn-light-bg: #E6E6E6;
+            --btn-light-text: #2F3031;
+
+            /* ألوان الفصول الثابتة للشريط المجزأ */
+            --c-ch1: #FF6363;
+            --c-ch2: #A855F7;
+            --c-ch3: #10B981;
+            --c-ch4: #0EA5E9;
+            --c-studio: #F59E0B;
+
+            /* المتغيرات النشطة التي تتغير بسلاسة مع كل شريحة */
+            --accent: #FF6363;
+            --accent-deep: #B50B1E;
+            --accent-glow: rgba(255, 99, 99, 0.18);
+            --accent-border: rgba(255, 99, 99, 0.34);
+
+            --font-sans: 'Cairo', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'IBM Plex Mono', monospace;
+
+            /* مقياس الخط القابل للتبديل للراحة على الهاتف */
+            --fs-body: 0.97rem;
+            --fs-list: 0.95rem;
+            --fs-title: 1.08rem;
+            --lh-body: 1.75;
+
+            --safe-top: env(safe-area-inset-top, 0px);
+            --safe-bottom: env(safe-area-inset-bottom, 0px);
+        }
+
+        body[data-font="sm"] {
+            --fs-body: 0.88rem;
+            --fs-list: 0.86rem;
+            --fs-title: 1.0rem;
+            --lh-body: 1.66;
+        }
+        body[data-font="md"] {
+            --fs-body: 0.97rem;
+            --fs-list: 0.95rem;
+            --fs-title: 1.08rem;
+            --lh-body: 1.75;
+        }
+        body[data-font="lg"] {
+            --fs-body: 1.09rem;
+            --fs-list: 1.06rem;
+            --fs-title: 1.18rem;
+            --lh-body: 1.82;
+        }
+
+        body[data-theme="ch1"] {
+            --accent: #FF6363;
+            --accent-deep: #B50B1E;
+            --accent-glow: rgba(255, 99, 99, 0.18);
+            --accent-border: rgba(255, 99, 99, 0.35);
+        }
+        body[data-theme="ch2"] {
+            --accent: #A855F7;
+            --accent-deep: #6B21A8;
+            --accent-glow: rgba(168, 85, 247, 0.18);
+            --accent-border: rgba(168, 85, 247, 0.35);
+        }
+        body[data-theme="ch3"] {
+            --accent: #10B981;
+            --accent-deep: #065F46;
+            --accent-glow: rgba(16, 185, 129, 0.18);
+            --accent-border: rgba(16, 185, 129, 0.35);
+        }
+        body[data-theme="ch4"] {
+            --accent: #0EA5E9;
+            --accent-deep: #0369A1;
+            --accent-glow: rgba(14, 165, 233, 0.18);
+            --accent-border: rgba(14, 165, 233, 0.35);
+        }
+        body[data-theme="studio"] {
+            --accent: #F59E0B;
+            --accent-deep: #B45309;
+            --accent-glow: rgba(245, 158, 11, 0.18);
+            --accent-border: rgba(245, 158, 11, 0.35);
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            height: 100%;
+            height: 100dvh;
+            width: 100%;
+            background-color: var(--bg-page);
+            color: var(--text-body);
+            font-family: var(--font-sans);
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* توهج خلفي ديناميكي ناعم يتغير بلون الفصل */
+        .ambient-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 65% 42% at 50% 0%, var(--accent-glow), transparent 70%),
+                radial-gradient(ellipse 45% 30% at 50% 100%, color-mix(in srgb, var(--accent-deep) 14%, transparent), transparent 70%);
+            transition: background 0.55s ease;
+        }
+
+        /* =========================================================
+           2. الغلاف العلوي: الشريط الزجاجي + شريط الفصول التفاعلي للهاتف
+        ========================================================= */
+        .top-shell {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            padding: calc(8px + var(--safe-top)) 10px 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+        }
+
+        .top-nav {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 1140px;
+            min-height: 50px;
+            border-radius: 14px;
+            background: rgba(12, 13, 15, 0.84);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-nav);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 4px 10px;
+            gap: 8px;
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            font-weight: 700;
+            font-size: 0.88rem;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: var(--font-sans);
+            white-space: nowrap;
+            min-width: 0;
+        }
+
+        .brand-title {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .brand-mark {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+            display: grid;
+            place-items: center;
+            box-shadow: 0 0 14px var(--accent-glow);
+            transition: background 0.4s ease, box-shadow 0.4s ease;
+            flex-shrink: 0;
+        }
+
+        .credit-badge {
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            color: var(--text-muted);
+        }
+
+        .chapter-jumps {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .jump-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid transparent;
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .jump-btn:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.07);
+        }
+
+        .jump-btn.active {
+            color: #FFFFFF;
+            background: color-mix(in srgb, var(--accent) 18%, transparent);
+            border-color: var(--accent-border);
+        }
+
+        /* شريط الفصول القابل للتمرير أفقيًا على الهواتف */
+        .mobile-chapter-strip {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 1140px;
+            display: none;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            scroll-snap-type: x proximity;
+            padding: 4px 6px;
+            border-radius: 12px;
+            background: rgba(12, 13, 15, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .mobile-chapter-strip::-webkit-scrollbar { display: none; }
+        .mobile-chapter-strip .jump-btn {
+            scroll-snap-align: center;
+            min-height: 32px;
+            padding: 4px 12px;
+            font-size: 0.78rem;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .slide-counter {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            padding: 5px 8px;
+            border-radius: 8px;
+            white-space: nowrap;
+        }
+
+        .icon-btn {
+            height: 36px;
+            min-width: 36px;
+            padding: 0 9px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.76rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .icon-btn:hover {
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.11);
+            border-color: rgba(255, 255, 255, 0.20);
+        }
+
+        .icon-btn.active-mode {
+            color: #FFFFFF;
+            background: color-mix(in srgb, var(--accent) 22%, rgba(12, 13, 15, 0.9));
+            border-color: var(--accent);
+            box-shadow: 0 0 14px var(--accent-glow);
+        }
+
+        .kbd {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            padding: 1px 5px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--text-body);
+        }
+
+        /* =========================================================
+           3. مسرح الشرائح وأسهم التنقل الجانبية
+        ========================================================= */
+        .deck-stage {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100vh;
+            height: 100dvh;
+            padding: calc(76px + var(--safe-top)) 76px calc(82px + var(--safe-bottom));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .side-arrow {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 50;
+            width: 46px;
+            height: 68px;
+            border-radius: 14px;
+            background: rgba(12, 13, 15, 0.72);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            color: #FFFFFF;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            transition: all 0.22s ease;
+        }
+
+        /* في RTL: اليمين = السابق، اليسار = التالي */
+        .side-arrow.prev { right: 16px; }
+        .side-arrow.next { left: 16px; }
+
+        .side-arrow:hover:not(:disabled) {
+            background: color-mix(in srgb, var(--accent) 20%, rgba(12, 13, 15, 0.9));
+            border-color: var(--accent-border);
+            transform: translateY(-50%) scale(1.04);
+        }
+
+        .side-arrow:disabled {
+            opacity: 0.24;
+            cursor: not-allowed;
+        }
+
+        .slide {
+            display: none;
+            width: 100%;
+            max-width: 1120px;
+            height: 100%;
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            padding: 6px 6px 24px;
+            scrollbar-width: thin;
+            scrollbar-color: #252830 transparent;
+        }
+
+        .slide::-webkit-scrollbar { width: 5px; }
+        .slide::-webkit-scrollbar-thumb { background: #262932; border-radius: 999px; }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            animation: slideEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        @keyframes slideEnter {
+            from { opacity: 0; transform: translateX(-14px) scale(0.994); }
+            to { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        /* =========================================================
+           4. الشريحة 1: الغلاف السينمائي (Hero Poster)
+        ========================================================= */
+        .hero-slide {
+            position: relative;
+            justify-content: flex-start;
+            align-items: center;
+            text-align: center;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: #07080A;
+            overflow-y: auto !important;
+            overflow-x: hidden !important;
+            isolation: isolate;
+            padding: 24px 18px !important;
+        }
+
+        .ribbons-stage {
+            position: absolute;
+            inset: -32%;
+            z-index: -2;
+            transform: rotate(-28deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 30px;
+            filter: blur(24px);
+            opacity: 0.9;
+            pointer-events: none;
+        }
+
+        .ribbon {
+            height: 64px;
+            width: 165%;
+            margin-right: -32%;
+            border-radius: 999px;
+            background: linear-gradient(
+                90deg,
+                rgba(7, 8, 10, 0) 0%,
+                rgba(181, 11, 30, 0.5) 22%,
+                rgba(255, 99, 99, 0.92) 50%,
+                rgba(181, 11, 30, 0.65) 78%,
+                rgba(7, 8, 10, 0) 100%
+            );
+            animation: ribbonShimmer 14s ease-in-out infinite alternate;
+        }
+        .ribbon:nth-child(1) { height: 48px; opacity: 0.45; animation-duration: 16s; }
+        .ribbon:nth-child(2) { height: 78px; opacity: 0.80; animation-duration: 13s; animation-delay: -3s; }
+        .ribbon:nth-child(3) { height: 92px; opacity: 0.96; animation-duration: 15s; animation-delay: -1s; }
+        .ribbon:nth-child(4) { height: 70px; opacity: 0.82; animation-duration: 17s; animation-delay: -6s; }
+        .ribbon:nth-child(5) { height: 54px; opacity: 0.55; animation-duration: 12s; animation-delay: -4s; }
+        .ribbon:nth-child(6) { height: 42px; opacity: 0.35; animation-duration: 18s; animation-delay: -5s; }
+
+        @keyframes ribbonShimmer {
+            0% { transform: translateX(-6%) scaleY(0.95); }
+            50% { transform: translateX(4%) scaleY(1.06); }
+            100% { transform: translateX(8%) scaleY(0.98); }
+        }
+
+        .hero-vignette {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(ellipse 68% 58% at 50% 48%, rgba(7, 8, 10, 0.14) 0%, rgba(7, 8, 10, 0.82) 68%, #07080A 100%),
+                linear-gradient(180deg, rgba(7, 8, 10, 0.55) 0%, transparent 25%, transparent 75%, #07080A 100%);
+        }
+
+        .hero-grain {
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            opacity: 0.09;
+            mix-blend-mode: overlay;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        .hero-inner {
+            max-width: 760px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin: auto 0;
+        }
+
+        .hero-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 14px;
+            border-radius: 999px;
+            background: rgba(12, 13, 15, 0.80);
+            border: 1px solid rgba(255, 99, 99, 0.34);
+            color: #F3F4F6;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .hero-title {
+            font-size: clamp(1.75rem, 5.2vw, 3.6rem);
+            font-weight: 800;
+            line-height: 1.22;
+            color: #FFFFFF;
+            text-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+        }
+
+        .hero-subtitle {
+            font-size: clamp(0.92rem, 2.3vw, 1.08rem);
+            font-weight: 400;
+            color: var(--text-body);
+            line-height: 1.7;
+            max-width: 620px;
+        }
+
+        .chapter-boxes {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            width: 100%;
+            max-width: 720px;
+        }
+
+        @media (min-width: 768px) {
+            .chapter-boxes {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+                gap: 12px;
+            }
+        }
+
+        .chapter-box {
+            min-height: 88px;
+            padding: 13px 14px;
+            border-radius: 14px;
+            background: rgba(12, 13, 15, 0.86);
+            border: 1px solid color-mix(in srgb, var(--box-accent, var(--accent)) 32%, rgba(255, 255, 255, 0.08));
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 8px 20px rgba(0, 0, 0, 0.35);
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 6px;
+            cursor: pointer;
+            transition: transform 0.18s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .chapter-box:hover {
+            transform: translateY(-2px);
+            border-color: var(--box-accent, var(--accent));
+            background: color-mix(in srgb, var(--box-accent, var(--accent)) 12%, rgba(12, 13, 15, 0.94));
+            box-shadow: 0 10px 26px color-mix(in srgb, var(--box-accent, var(--accent)) 22%, transparent);
+        }
+
+        .chapter-box:active {
+            transform: scale(0.98);
+        }
+
+        .chapter-box-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            width: 100%;
+        }
+
+        .chapter-box-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--box-accent, var(--accent));
+            background: color-mix(in srgb, var(--box-accent, var(--accent)) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--box-accent, var(--accent)) 34%, transparent);
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .chapter-box-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--box-accent, var(--accent));
+            box-shadow: 0 0 10px var(--box-accent, var(--accent));
+            flex-shrink: 0;
+        }
+
+        .chapter-box-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1.35;
+        }
+
+        .chapter-box-meta {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+
+        .btn-light {
+            min-height: 44px;
+            padding: 0 20px;
+            border-radius: 10px;
+            background: var(--btn-light-bg);
+            color: var(--btn-light-text);
+            border: none;
+            font-family: var(--font-sans);
+            font-size: 0.92rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .btn-light:hover {
+            background: #FFFFFF;
+            transform: translateY(-1px);
+            box-shadow: 0 8px 24px rgba(255, 255, 255, 0.16);
+        }
+
+        .btn-glass {
+            min-height: 44px;
+            padding: 0 16px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            color: #FFFFFF;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            font-family: var(--font-sans);
+            font-size: 0.88rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-glass:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.24);
+        }
+
+        .hero-mono {
+            font-family: var(--font-mono);
+            font-size: 11.5px;
+            color: var(--text-muted);
+            line-height: 1.75;
+            letter-spacing: 0.03em;
+        }
+
+        /* =========================================================
+           5. ترويسة الشرائح، وضع التسميع، وبطاقات Bento Grid
+        ========================================================= */
+        .slide-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+        }
+
+        .slide-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 12%, transparent);
+            border: 1px solid var(--accent-border);
+            padding: 3px 11px;
+            border-radius: 999px;
+            margin-bottom: 8px;
+        }
+
+        .slide-title {
+            font-size: clamp(1.25rem, 2.6vw, 1.9rem);
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1.32;
+        }
+
+        .recall-banner {
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            border-radius: 12px;
+            background: color-mix(in srgb, var(--accent) 12%, #0C0D0F);
+            border: 1px solid var(--accent-border);
+            font-size: 0.82rem;
+            color: #FFFFFF;
+        }
+
+        body[data-recall="on"] .slide[data-study="true"] .recall-banner {
+            display: flex;
+            flex-wrap: wrap;
+        }
+
+        .recall-reveal-all {
+            min-height: 32px;
+            padding: 0 11px;
+            border-radius: 8px;
+            border: 1px solid var(--accent-border);
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .span-12 { grid-column: span 12; }
+        .span-7  { grid-column: span 7; }
+        .span-6  { grid-column: span 6; }
+        .span-5  { grid-column: span 5; }
+        .span-4  { grid-column: span 4; }
+
+        .bento-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-card);
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+            transition: border-color 0.25s ease;
+        }
+
+        @media (hover: hover) {
+            .bento-card::before {
+                content: '';
+                position: absolute;
+                inset: 0;
+                background: radial-gradient(460px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), var(--accent-glow), transparent 46%);
+                opacity: 0;
+                transition: opacity 0.25s ease;
+                pointer-events: none;
+                z-index: 0;
+            }
+            .bento-card:hover::before { opacity: 1; }
+            .bento-card:hover { border-color: var(--accent-border); }
+        }
+
+        .bento-card.highlight-card {
+            border-color: var(--accent-border);
+            background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 8%, #0C0D0F) 0%, #0C0D0F 100%);
+        }
+
+        .card-body {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .card-tag {
+            display: inline-flex;
+            width: fit-content;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 13%, transparent);
+            border: 1px solid var(--accent-border);
+            padding: 2px 9px;
+            border-radius: 6px;
+        }
+
+        .card-title {
+            font-size: var(--fs-title);
+            font-weight: 700;
+            color: #FFFFFF;
+            line-height: 1.45;
+        }
+
+        .card-text {
+            font-size: var(--fs-body);
+            color: var(--text-body);
+            line-height: var(--lh-body);
+        }
+
+        .card-text strong, .alist strong { color: #FFFFFF; font-weight: 700; }
+
+        .alist {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            font-size: var(--fs-list);
+            color: var(--text-body);
+        }
+
+        .alist li {
+            position: relative;
+            padding-right: 16px;
+            line-height: var(--lh-body);
+            border-radius: 8px;
+        }
+
+        .alist li::before {
+            content: '';
+            position: absolute;
+            right: 0;
+            top: 11px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 4px;
+        }
+
+        .mini-pill {
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: #FFFFFF;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+        }
+
+        /* وضع التسميع (Active Recall Masking) */
+        body[data-recall="on"] .slide[data-study="true"] .card-text:not(.revealed),
+        body[data-recall="on"] .slide[data-study="true"] .alist li:not(.revealed),
+        body[data-recall="on"] .slide[data-study="true"] .mini-pill:not(.revealed),
+        body[data-recall="on"] .slide[data-study="true"] table.atable td:nth-child(2):not(.revealed) {
+            color: transparent !important;
+            text-shadow: 0 0 11px rgba(210, 214, 220, 0.65);
+            user-select: none;
+            cursor: pointer;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        body[data-recall="on"] .slide[data-study="true"] .alist li:not(.revealed) strong,
+        body[data-recall="on"] .slide[data-study="true"] .card-text:not(.revealed) strong {
+            color: #FFFFFF;
+            text-shadow: none;
+        }
+
+        body[data-recall="on"] .slide[data-study="true"] .card-text:not(.revealed),
+        body[data-recall="on"] .slide[data-study="true"] .mini-pill:not(.revealed) {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 8px;
+            padding: 4px 8px;
+        }
+
+        body[data-recall="on"] .slide[data-study="true"] .revealed {
+            color: var(--text-body);
+            text-shadow: none;
+            cursor: pointer;
+        }
+        body[data-recall="on"] .slide[data-study="true"] .mini-pill.revealed {
+            color: #FFFFFF;
+        }
+
+        /* الجدول الأكاديمي (يتحول لبطاقات متراصة على الهاتف) */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        table.atable {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: var(--fs-body);
+            text-align: right;
+        }
+
+        table.atable th {
+            background: rgba(255, 255, 255, 0.04);
+            color: #FFFFFF;
+            font-weight: 700;
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        table.atable td {
+            padding: 12px 14px;
+            color: var(--text-body);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            vertical-align: top;
+            line-height: var(--lh-body);
+        }
+
+        table.atable tr:last-child td { border-bottom: none; }
+
+        /* تفاصيل قابلة للطي (الملاحظة الاختيارية في الفصل 3) */
+        details.optional-note {
+            margin-top: 12px;
+            background: rgba(245, 158, 11, 0.06);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        details.optional-note summary {
+            cursor: pointer;
+            color: #FBBF24;
+            font-weight: 700;
+            font-size: 0.88rem;
+            line-height: 1.6;
+            list-style: none;
+        }
+        details.optional-note[open] summary { margin-bottom: 10px; }
+
+        /* =========================================================
+           6. شريحتا البطاقات التعليمية والاختبار السريع (محسّنة للامتحان)
+        ========================================================= */
+        .studio-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .filter-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 2px;
+            max-width: 100%;
+        }
+        .filter-row::-webkit-scrollbar { display: none; }
+
+        .filter-pill {
+            min-height: 36px;
+            padding: 0 12px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .filter-pill.active, .filter-pill:hover {
+            color: #FBBF24;
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(245, 158, 11, 0.42);
+        }
+
+        .fc-scene {
+            perspective: 1200px;
+            width: 100%;
+            max-width: 740px;
+            height: 290px;
+            margin: 0 auto 12px;
+            cursor: pointer;
+        }
+
+        .fc-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .fc-inner.flipped { transform: rotateY(180deg); }
+
+        .fc-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 16px;
+            padding: 22px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            gap: 12px;
+            overflow-y: auto;
+            background: var(--bg-card);
+            border: 1px solid rgba(245, 158, 11, 0.28);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        }
+
+        .fc-back {
+            transform: rotateY(180deg);
+            background: linear-gradient(160deg, #16130C 0%, #0C0D0F 100%);
+            border-color: rgba(245, 158, 11, 0.48);
+        }
+
+        .fc-grade-row {
+            max-width: 740px;
+            width: 100%;
+            margin: 0 auto 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .grade-btn {
+            flex: 1;
+            min-height: 44px;
+            border-radius: 10px;
+            font-family: var(--font-sans);
+            font-size: 0.86rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text-body);
+            transition: all 0.2s ease;
+        }
+
+        .grade-btn.know.active, .grade-btn.know:hover {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: #10B981;
+            color: #A7F3D0;
+        }
+        .grade-btn.retry.active, .grade-btn.retry:hover {
+            background: rgba(255, 99, 99, 0.18);
+            border-color: #FF6363;
+            color: #FECACA;
+        }
+
+        .quiz-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            overflow: hidden;
+        }
+        .quiz-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #F59E0B, #FBBF24);
+            transition: width 0.3s ease;
+        }
+
+        .quiz-opt {
+            width: 100%;
+            min-height: 48px;
+            text-align: right;
+            padding: 12px 15px;
+            border-radius: 11px;
+            background: rgba(255, 255, 255, 0.035);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            color: var(--text-body);
+            font-family: var(--font-sans);
+            font-size: var(--fs-body);
+            font-weight: 600;
+            line-height: 1.55;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quiz-opt:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(245, 158, 11, 0.48);
+            color: #FFFFFF;
+        }
+
+        .quiz-opt.correct { background: rgba(16, 185, 129, 0.16); border-color: #10B981; color: #A7F3D0; }
+        .quiz-opt.wrong { background: rgba(255, 99, 99, 0.16); border-color: #FF6363; color: #FECACA; }
+
+        .quiz-fb {
+            margin-top: 8px;
+            padding: 12px 14px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            display: none;
+        }
+        .quiz-fb.show { display: block; }
+        .quiz-fb.ok { background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #A7F3D0; }
+        .quiz-fb.err { background: rgba(255, 99, 99, 0.12); border: 1px solid rgba(255, 99, 99, 0.35); color: #FECACA; }
+
+        .wrong-review-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            text-align: right;
+            margin-top: 14px;
+        }
+
+        .wrong-review-item {
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 99, 99, 0.26);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 0.88rem;
+            line-height: 1.65;
+        }
+
+        /* =========================================================
+           7. شريط التحكم السفلي العائم (Bottom Control Dock)
+        ========================================================= */
+        .bottom-dock-wrap {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 60;
+            display: flex;
+            justify-content: center;
+            padding: 0 10px calc(10px + var(--safe-bottom));
+            pointer-events: none;
+        }
+
+        .bottom-dock {
+            pointer-events: auto;
+            width: 100%;
+            max-width: 1140px;
+            min-height: 58px;
+            border-radius: 16px;
+            background: rgba(12, 13, 15, 0.88);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--border-nav);
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 6px 10px;
+            gap: 8px;
+        }
+
+        .dock-nav-btn {
+            min-height: 44px;
+            padding: 0 13px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .dock-nav-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.13);
+            border-color: var(--accent-border);
+        }
+
+        .dock-nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+        /* شريط التقدم المجزأ لسطح المكتب */
+        .segmented-bar {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            height: 28px;
+            min-width: 0;
+        }
+
+        .seg {
+            flex: 1;
+            height: 7px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.10);
+            border: none;
+            cursor: pointer;
+            position: relative;
+            transition: transform 0.18s ease, background-color 0.25s ease, height 0.18s ease;
+        }
+
+        .seg:hover { height: 11px; background: rgba(255, 255, 255, 0.35); }
+        .seg.reviewed { opacity: 0.88; }
+        .seg.active {
+            height: 11px;
+            box-shadow: 0 0 12px var(--seg-color);
+            background: var(--seg-color) !important;
+        }
+
+        /* شريط التقدم المدمج للهاتف (يفتح النظرة العامة عند الضغط) */
+        .mobile-progress-pill {
+            display: none;
+            flex: 1;
+            min-width: 0;
+            min-height: 44px;
+            padding: 4px 10px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            flex-direction: column;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+        .mobile-progress-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+        .mobile-progress-track {
+            width: 100%;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.10);
+            overflow: hidden;
+        }
+        .mobile-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--accent);
+            border-radius: 999px;
+            transition: width 0.25s ease, background-color 0.35s ease;
+        }
+
+        .dock-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .review-btn, .star-btn {
+            min-height: 44px;
+            padding: 0 11px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            color: var(--text-muted);
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .review-btn.done {
+            background: color-mix(in srgb, var(--accent) 18%, transparent);
+            border-color: var(--accent-border);
+            color: var(--accent);
+        }
+
+        .star-btn.starred {
+            background: rgba(245, 158, 11, 0.18);
+            border-color: rgba(245, 158, 11, 0.48);
+            color: #FBBF24;
+        }
+
+        .pct-badge {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        /* =========================================================
+           8. النوافذ المنبثقة (Bottom Sheets على الهاتف + بحث/نظرة عامة)
+        ========================================================= */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(10px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal-box {
+            width: 100%;
+            max-width: 680px;
+            max-height: 82vh;
+            max-height: 82dvh;
+            background: #0E1014;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 16px;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-box.wide { max-width: 980px; }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .cmd-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: #FFFFFF;
+            font-family: var(--font-sans);
+            font-size: 0.98rem;
+            outline: none;
+        }
+
+        .modal-body {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding: 12px;
+        }
+
+        .cmd-item {
+            width: 100%;
+            text-align: right;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            padding: 11px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .cmd-item:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(255, 255, 255, 0.10);
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 10px;
+        }
+
+        .mini-slide-card {
+            text-align: right;
+            background: #0C0D0F;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            transition: all 0.18s ease;
+        }
+
+        .mini-slide-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        .mini-slide-card.current {
+            border-color: var(--accent);
+            box-shadow: 0 0 18px var(--accent-glow);
+        }
+
+        /* =========================================================
+           9. التجاوب الكامل مع الهواتف والشاشات الصغيرة
+        ========================================================= */
+        @media (max-width: 960px) {
+            .top-nav .chapter-jumps,
+            .credit-badge,
+            .side-arrow,
+            .segmented-bar,
+            .pct-badge {
+                display: none;
+            }
+            .mobile-chapter-strip {
+                display: flex;
+            }
+            .mobile-progress-pill {
+                display: flex;
+            }
+            .deck-stage {
+                padding: calc(114px + var(--safe-top)) 10px calc(76px + var(--safe-bottom));
+            }
+            .span-7, .span-6, .span-5, .span-4 {
+                grid-column: span 12;
+            }
+            .bento-card {
+                padding: 16px;
+            }
+            .dock-nav-btn span.lbl {
+                display: none;
+            }
+            .dock-nav-btn {
+                min-width: 44px;
+                padding: 0 11px;
+                justify-content: center;
+            }
+            .review-btn span.rev-lbl {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kbd { display: none; }
+            .icon-btn .btn-txt { display: none; }
+
+            .fc-scene {
+                height: 320px;
+            }
+
+            /* تحويل نافذتي البحث والنظرة العامة إلى Bottom Sheets على الهاتف */
+            .modal-overlay {
+                padding: 0;
+                align-items: flex-end;
+            }
+            .modal-box, .modal-box.wide {
+                max-width: 100%;
+                max-height: 86dvh;
+                border-radius: 20px 20px 0 0;
+                border-bottom: none;
+                padding-bottom: var(--safe-bottom);
+            }
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* تحويل جدول المقارنة في الفصل 2 إلى بطاقات متراصة على الهواتف */
+        @media (max-width: 720px) {
+            .table-wrap {
+                border: none;
+                overflow: visible;
+            }
+            table.atable, table.atable tbody, table.atable tr, table.atable td {
+                display: block;
+                width: 100%;
+            }
+            table.atable thead {
+                display: none;
+            }
+            table.atable tr {
+                margin-bottom: 10px;
+                border-radius: 12px;
+                border: 1px solid rgba(255, 255, 255, 0.09);
+                background: rgba(255, 255, 255, 0.025);
+                overflow: hidden;
+            }
+            table.atable tr:last-child { margin-bottom: 0; }
+            table.atable td {
+                border-bottom: none;
+                padding: 10px 14px;
+            }
+            table.atable td:first-child {
+                color: var(--accent);
+                background: color-mix(in srgb, var(--accent) 10%, transparent);
+                border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+                font-size: 0.94rem;
+            }
+        }
+    </style>
+</head>
+<body data-theme="ch1" data-font="md" data-recall="off">
+
+    <div class="ambient-backdrop" aria-hidden="true"></div>
+
+    <!-- =========================================================
+         الغلاف العلوي: الشريط الزجاجي + شريط الفصول للهواتف
+    ========================================================= -->
+    <header class="top-shell">
+        <nav class="top-nav" aria-label="التنقل بين الفصول">
+            <button type="button" class="nav-brand" onclick="goToSlide(0)">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.4"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                </span>
+                <span class="brand-title">أخلاقيات الحاسوب</span>
+                <span class="credit-badge">اعداد قيس الجازي</span>
+            </button>
+
+            <div class="chapter-jumps" role="tablist" aria-label="الانتقال السريع للفصول">
+                <button type="button" class="jump-btn" data-jump="0" onclick="goToSlide(0)">البداية</button>
+                <button type="button" class="jump-btn" data-jump="1" onclick="goToSlide(1)">ف1</button>
+                <button type="button" class="jump-btn" data-jump="6" onclick="goToSlide(6)">ف2</button>
+                <button type="button" class="jump-btn" data-jump="10" onclick="goToSlide(10)">ف3</button>
+                <button type="button" class="jump-btn" data-jump="13" onclick="goToSlide(13)">ف4</button>
+                <button type="button" class="jump-btn" data-jump="16" onclick="goToSlide(16)">البطاقات</button>
+                <button type="button" class="jump-btn" data-jump="17" onclick="goToSlide(17)">الاختبار</button>
+            </div>
+
+            <div class="nav-right">
+                <span class="slide-counter" id="slideCounter">01 / 18</span>
+                <button type="button" class="icon-btn" id="recallToggleBtn" onclick="toggleRecallMode()" title="وضع التسميع (إخفاء الإجابات للمراجعة)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span>تسميع</span>
+                </button>
+                <button type="button" class="icon-btn" id="fontCycleBtn" onclick="cycleFontSize()" title="تغيير حجم الخط">
+                    <span id="fontCycleLabel">أ+</span>
+                </button>
+                <button type="button" class="icon-btn" onclick="openOverview()" title="عرض جميع الشرائح (G)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    <span class="kbd">G</span>
+                </button>
+                <button type="button" class="icon-btn" onclick="openSearch()" title="بحث سريع (Ctrl+K)">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                    <span class="kbd">⌘K</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- شريط الفصول الظاهر على الهاتف -->
+        <div class="mobile-chapter-strip" id="mobileChapterStrip" role="tablist" aria-label="الفصول على الهاتف">
+            <button type="button" class="jump-btn" data-jump="0" onclick="goToSlide(0)">البداية</button>
+            <button type="button" class="jump-btn" data-jump="1" onclick="goToSlide(1)">ف1: الأساسيات</button>
+            <button type="button" class="jump-btn" data-jump="6" onclick="goToSlide(6)">ف2: النظريات</button>
+            <button type="button" class="jump-btn" data-jump="10" onclick="goToSlide(10)">ف3: المهنية</button>
+            <button type="button" class="jump-btn" data-jump="13" onclick="goToSlide(13)">ف4: الخصوصية</button>
+            <button type="button" class="jump-btn" data-jump="16" onclick="goToSlide(16)">البطاقات (16)</button>
+            <button type="button" class="jump-btn" data-jump="17" onclick="goToSlide(17)">الاختبار (12)</button>
+        </div>
+    </header>
+
+    <!-- أسهم التنقل الجانبية على سطح المكتب (RTL: اليمين = السابق، اليسار = التالي) -->
+    <button type="button" class="side-arrow prev" id="sidePrev" onclick="prevSlide()" aria-label="الشريحة السابقة" title="السابقة (سهم يمين)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+    <button type="button" class="side-arrow next" id="sideNext" onclick="nextSlide()" aria-label="الشريحة التالية" title="التالية (سهم يسار)">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+
+    <!-- =========================================================
+         مسرح الشرائح الـ 18
+    ========================================================= -->
+    <main class="deck-stage" id="deckStage">
+
+        <!-- الشريحة 1: الغلاف (Hero Poster) -->
+        <section class="slide hero-slide active" data-theme="ch1" data-chapter="الغلاف" data-title="أخلاقيات الحاسوب">
+            <div class="ribbons-stage" aria-hidden="true">
+                <div class="ribbon"></div><div class="ribbon"></div><div class="ribbon"></div>
+                <div class="ribbon"></div><div class="ribbon"></div><div class="ribbon"></div>
+            </div>
+            <div class="hero-vignette" aria-hidden="true"></div>
+            <div class="hero-grain" aria-hidden="true"></div>
+
+            <div class="hero-inner">
+                <div class="hero-pill">جامعة إربد الأهلية · اعداد قيس الجازي</div>
+                <h1 class="hero-title">أخلاقيات الحاسوب<br>الملخص الأكاديمي الشامل</h1>
+                <p class="hero-subtitle">اختر الفصل أو أداة المراجعة مباشرة للبدء — الفصول الأربعة وفق النطاق المعتمد بدقة تامة، مدعومة بوضع التسميع والبطاقات التعليمية والاختبار السريع.</p>
+                <div class="chapter-boxes" aria-label="اختيار الفصل">
+                    <button type="button" class="chapter-box" style="--box-accent: var(--c-ch1);" onclick="goToSlide(1)">
+                        <div class="chapter-box-top">
+                            <span class="chapter-box-badge">5 شرائح</span>
+                            <span class="chapter-box-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="chapter-box-title">الفصل الأول</div>
+                        <div class="chapter-box-meta">الأساسيات ومراحل التطور</div>
+                    </button>
+                    <button type="button" class="chapter-box" style="--box-accent: var(--c-ch2);" onclick="goToSlide(6)">
+                        <div class="chapter-box-top">
+                            <span class="chapter-box-badge">4 شرائح</span>
+                            <span class="chapter-box-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="chapter-box-title">الفصل الثاني</div>
+                        <div class="chapter-box-meta">النظريات الأخلاقية</div>
+                    </button>
+                    <button type="button" class="chapter-box" style="--box-accent: var(--c-ch3);" onclick="goToSlide(10)">
+                        <div class="chapter-box-top">
+                            <span class="chapter-box-badge">3 شرائح</span>
+                            <span class="chapter-box-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="chapter-box-title">الفصل الثالث</div>
+                        <div class="chapter-box-meta">الأخلاقيات المهنية والمدونات</div>
+                    </button>
+                    <button type="button" class="chapter-box" style="--box-accent: var(--c-ch4);" onclick="goToSlide(13)">
+                        <div class="chapter-box-top">
+                            <span class="chapter-box-badge">3 شرائح</span>
+                            <span class="chapter-box-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="chapter-box-title">الفصل الرابع</div>
+                        <div class="chapter-box-meta">الخصوصية في العصر الرقمي</div>
+                    </button>
+                    <button type="button" class="chapter-box" style="--box-accent: var(--c-studio);" onclick="goToSlide(16)">
+                        <div class="chapter-box-top">
+                            <span class="chapter-box-badge">16 بطاقة</span>
+                            <span class="chapter-box-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="chapter-box-title">البطاقات التعليمية</div>
+                        <div class="chapter-box-meta">مراجعة وتثبيت الحفظ</div>
+                    </button>
+                    <button type="button" class="chapter-box" style="--box-accent: var(--c-studio);" onclick="goToSlide(17)">
+                        <div class="chapter-box-top">
+                            <span class="chapter-box-badge">12 سؤالًا</span>
+                            <span class="chapter-box-dot" aria-hidden="true"></span>
+                        </div>
+                        <div class="chapter-box-title">الاختبار السريع</div>
+                        <div class="chapter-box-meta">تقييم فوري ومراجعة الأخطاء</div>
+                    </button>
+                </div>
+                <div class="hero-mono">
+                    <div>18 SLIDES • 4 CHAPTERS • FLASHCARDS &amp; QUIZ</div>
+                    <div>اعداد قيس الجازي | جامعة إربد الأهلية</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- الشريحة 2: الفصل 1 (1/5) التعريفات الأساسية -->
+        <section class="slide" data-theme="ch1" data-chapter="الفصل الأول" data-title="التعريفات الأساسية" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الأول (1 / 5) · مهم جدًا</span>
+                    <h2 class="slide-title">التعريفات الأساسية في أخلاقيات الفضاء الإلكتروني</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-4">
+                    <div class="card-body">
+                        <span class="card-tag">تعريف 1</span>
+                        <h3 class="card-title">الفضاء الإلكتروني</h3>
+                        <p class="card-text">مصطلح يُستخدم لوصف العالم الافتراضي الذي ينشأ عن طريق شبكات الحاسوب والإنترنت، أي البيئة الرقمية التي يتم فيها تبادل المعلومات والتفاعل بين الأفراد والأنظمة عبر الإنترنت.</p>
+                    </div>
+                </article>
+                <article class="bento-card span-4">
+                    <div class="card-body">
+                        <span class="card-tag">تعريف 2</span>
+                        <h3 class="card-title">أخلاقيات الفضاء الإلكتروني (Cyberethics)</h3>
+                        <p class="card-text">دراسة القضايا الأخلاقية والقانونية والاجتماعية المتعلقة بالتقنيات السيبرانية (Cybertechnology).</p>
+                    </div>
+                </article>
+                <article class="bento-card span-4">
+                    <div class="card-body">
+                        <span class="card-tag">تعريف 3</span>
+                        <h3 class="card-title">التقنيات السيبرانية (Cybertechnology)</h3>
+                        <p class="card-text">مجموعة واسعة من أجهزة الحوسبة والاتصال، بدءًا من الحواسيب المستقلة (Stand-alone Computers) وصولًا إلى التقنيات الحوسبية والاتصالية المترابطة أو الشبكية.</p>
+                    </div>
+                </article>
+                <article class="bento-card highlight-card span-12">
+                    <div class="card-body">
+                        <span class="card-tag">سؤال محوري</span>
+                        <h3 class="card-title">لماذا مصطلح «أخلاقيات الفضاء الإلكتروني» هو الأنسب والأدق؟</h3>
+                        <p class="card-text">لأنه يغطي مجموعة واسعة من القضايا الأخلاقية المتعلقة بالتقنيات الرقمية وليس فقط الحواسيب المستقلة، أو المتخصصين في تقنية المعلومات، أو الإنترنت وحده؛ كما يأخذ في الاعتبار التقنيات السيبرانية المترابطة والشبكات الخاصة ويعالج تأثيرها على الأنظمة الاجتماعية والقانونية والأخلاقية لجميع المستخدمين.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 3: الفصل 1 (2/5) مراحل التطور الأربع -->
+        <section class="slide" data-theme="ch1" data-chapter="الفصل الأول" data-title="مراحل التطور الأربع (الأخ الأكبر + سلايد 8)" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الأول (2 / 5) · الأخ الأكبر + آخر سلايد 8 مهم جدًا</span>
+                    <h2 class="slide-title">مراحل التطور الأربع في التقنيات السيبرانية</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card highlight-card span-7">
+                    <div class="card-body">
+                        <span class="card-tag">المرحلة الأولى (50s–60s) · مهم جدًا</span>
+                        <h3 class="card-title">الحواسيب الكبيرة المستقلة ومخاوف «الأخ الأكبر» (Big Brother)</h3>
+                        <ul class="alist">
+                            <li>الحواسيب الكبيرة المستقلة (Stand-Alone Mainframe) وتأثيرها كـ«عقول عملاقة».</li>
+                            <li><strong>تهديدات الخصوصية ومخاوف «الأخ الأكبر»:</strong> خشي بعض الأشخاص في الولايات المتحدة أن تنشئ الحكومة الفيدرالية قاعدة بيانات وطنية تُخزّن فيها كميات كبيرة من المعلومات الشخصية عن المواطنين كسجلات إلكترونية، مما يمكّن حكومة مركزية قوية من مراقبة والسيطرة على تصرفات المواطنين العاديين.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card highlight-card span-5">
+                    <div class="card-body">
+                        <span class="card-tag">آخر سلايد 8 · مهم جدًا</span>
+                        <h3 class="card-title">المرحلة الثالثة (1990–الحاضر): الإنترنت والويب (WWW)</h3>
+                        <p class="card-text">زاد الوصول للإنترنت بفضل انتشار الشبكة العالمية في التسعينيات، وبرزت <strong>4 قضايا أخلاقية إضافية</strong>:</p>
+                        <div class="pill-row">
+                            <span class="mini-pill">1. حرية التعبير (Free Speech)</span>
+                            <span class="mini-pill">2. إخفاء الهوية (Anonymity)</span>
+                            <span class="mini-pill">3. الاختصاص القضائي (Jurisdiction)</span>
+                            <span class="mini-pill">4. الثقة (Trust)</span>
+                        </div>
+                    </div>
+                </article>
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">مبسط</span>
+                        <h3 class="card-title">المرحلة الثانية (السبعينيات والثمانينيات)</h3>
+                        <p class="card-text">الحواسيب المصغرة والشبكات المملوكة للقطاع الخاص — اندماج الحوسبة والاتصال؛ قضاياها: الخصوصية الشخصية، الملكية الفكرية (نسخ البرمجيات)، والجريمة الحاسوبية (اختراق وتعطيل أنظمة المؤسسات).</p>
+                    </div>
+                </article>
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">مبسط</span>
+                        <h3 class="card-title">المرحلة الرابعة (الحاضر–المستقبل القريب)</h3>
+                        <p class="card-text">التقنيات المتقاربة والناشئة — انتشار الحواسيب اللاسلكية في كل مكان وتقارب تكنولوجيا النانو والتكنولوجيا الحيوية وتقنية المعلومات.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 4: الفصل 1 (3/5) سلايد 13 و 14 -->
+        <section class="slide" data-theme="ch1" data-chapter="الفصل الأول" data-title="القضايا الأخلاقية والأخلاقيات التطبيقية (سلايد 13 و 14)" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الأول (3 / 5) · سلايد 13 و 14 مهمان جدًا</span>
+                    <h2 class="slide-title">القضايا الأخلاقية والأخلاقيات التطبيقية</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card highlight-card span-7">
+                    <div class="card-body">
+                        <span class="card-tag">سلايد 13</span>
+                        <h3 class="card-title">طبيعة القضايا الأخلاقية وخصائص التقنية الحاسوبية</h3>
+                        <ul class="alist">
+                            <li><strong>وجهتا نظر:</strong> (1) بعض الفلاسفة يرونها قضايا أخلاقية تقليدية (خصوصية، ملكية، حرية) بزي جديد. (2) آخرون يرون أن بعض المشاكل فريدة بسبب خصائص التقنية نفسها.</li>
+                            <li><strong>المرونة (Logical Malleability):</strong> خاصية محورية؛ الحاسوب قابل للبرمجة لأداء وظائف متعددة بعكس الأجهزة التقليدية، فتظهر إمكانيات جديدة للفعل البشري.</li>
+                            <li><strong>الفراغات السياسية (Policy Vacuums):</strong> نتيجة المرونة، لا توجد قوانين أو سياسات واضحة للخيارات الجديدة، مما يتطلب صياغة أو مراجعة سياسات.</li>
+                            <li><strong>الارتباكات المفهومية (Conceptual Muddles):</strong> قبل وضع السياسات يجب توضيح المفاهيم أولًا لتكون القوانين فعّالة ومتسقة.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-5">
+                    <div class="card-body">
+                        <span class="card-tag">سلايد 14</span>
+                        <h3 class="card-title">الأخلاقيات السيبرانية كفرع من الأخلاقيات التطبيقية</h3>
+                        <ul class="alist">
+                            <li><strong>الأخلاقيات التطبيقية (Applied Ethics):</strong> تتناول القضايا الأخلاقية العملية من خلال تحليل مشكلات محددة بتطبيق نظرية أخلاقية واحدة أو أكثر.</li>
+                            <li><strong>الأخلاقيات النظرية (Theoretical Ethics):</strong> تهتم بوضع معايير وقواعد منطقية ومنسجمة لتقييم المشكلات الأخلاقية.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 5: الفصل 1 (4/5) وجهات النظر الثلاث -->
+        <section class="slide" data-theme="ch1" data-chapter="الفصل الأول" data-title="وجهات النظر الثلاث المتميزة" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الأول (4 / 5) · مهم جدًا</span>
+                    <h2 class="slide-title">وجهات النظر الثلاث المتميزة لأخلاقيات الفضاء الإلكتروني</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-4">
+                    <div class="card-body">
+                        <span class="card-tag">المنظور الأول</span>
+                        <h3 class="card-title">الأخلاقيات المهنية (Professional Ethics)</h3>
+                        <ul class="alist">
+                            <li>يركز على تحديد وتحليل قضايا المسؤولية الأخلاقية الخاصة بالمتخصصين في الحاسوب وتقنية المعلومات (تصميم، تطوير، صيانة الأنظمة والبرمجيات).</li>
+                            <li><strong>أمثلة:</strong> مسؤولية المطور عند إلحاق ضرر بالمستخدمين؛ حماية مهندس الشبكات لخصوصية البيانات؛ نسخ كود من شركة أخرى دون إذن؛ تصرف موظف IT عند اكتشاف ثغرة أمنية (الإبلاغ أم التجاهل).</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-4">
+                    <div class="card-body">
+                        <span class="card-tag">المنظور الثاني</span>
+                        <h3 class="card-title">الأخلاقيات الفلسفية (Philosophical Ethics)</h3>
+                        <ul class="alist">
+                            <li>دراسة القيم والمبادئ الأخلاقية العامة والسلوك الفردي والسياسات الاجتماعية التي تؤثر على الجميع (حتى من لا يستخدم الحاسوب).</li>
+                            <li>تأثير التقنية الرقمية أعمق من السيارات والطائرات لأنها: (1) مرنة منطقيًا، (2) تخلق فراغات سياسية، (3) تسبب لبسًا مفاهيميًا (مثل قرصنة البرمجيات).</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-4">
+                    <div class="card-body">
+                        <span class="card-tag">المنظور الثالث</span>
+                        <h3 class="card-title">الوصفية/السوسيولوجية (Descriptive/Sociological)</h3>
+                        <ul class="alist">
+                            <li>دراسة السلوك الأخلاقي الفعلي للأشخاص والمجتمعات وليس ما ينبغي فعله (تركز على الوصف والتحليل بدلًا من إصدار الأحكام).</li>
+                            <li><strong>أمثلة:</strong> استخدام الشبكات الاجتماعية، مشاركة الملفات والمحتوى الرقمي، سلوك الأفراد في الخصوصية والأمن على الإنترنت.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 6: الفصل 1 (5/5) المنهجية والاستراتيجية الشاملة -->
+        <section class="slide" data-theme="ch1" data-chapter="الفصل الأول" data-title="المنهجية الشاملة والاستراتيجية الشاملة" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الأول (5 / 5) · مهم جدًا</span>
+                    <h2 class="slide-title">المنهجية الشاملة والاستراتيجية الشاملة</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-5">
+                    <div class="card-body">
+                        <span class="card-tag">3 مستويات</span>
+                        <h3 class="card-title">المنهجية الشاملة لأخلاقيات الفضاء الإلكتروني</h3>
+                        <ul class="alist">
+                            <li><strong>1. الكشف (Disclosure):</strong> كشف الميزات الأخلاقية المضمنة في التقنية؛ يشارك فيه علماء الحاسوب (لفهم التكنولوجيا) والعلماء الاجتماعيون (لتقييم التصميم وملاءمته للمستخدمين).</li>
+                            <li><strong>2. النظري (Theoretical):</strong> تطبيق وتحليل النظريات الأخلاقية؛ يشارك فيه الفلاسفة لتحديد كفاية النظريات الموجودة أو الحاجة لتطويرها.</li>
+                            <li><strong>3. التطبيق (Application):</strong> تعاون جميع التخصصات (علماء الحاسوب، الفلاسفة، العلماء الاجتماعيون) لتطبيق النظرية الأخلاقية على المشاكل الفعلية.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-7">
+                    <div class="card-body">
+                        <span class="card-tag">3 خطوات</span>
+                        <h3 class="card-title">الاستراتيجية الشاملة للتعامل مع قضايا الفضاء الرقمي</h3>
+                        <ul class="alist">
+                            <li><strong>الخطوة الأولى — تحديد ممارسة أو ميزة تقنية مثيرة للجدل أخلاقيًا:</strong> (1) كشف الميزات المخفية (مثل خوارزميات جمع البيانات دون علم المستخدم)، (2) تقييم الجوانب الوصفية (التأثير على المجتمع والفئات العمرية والديموغرافية)، (3) تحليل العناصر المعيارية (مراجعة السياسات والمواثيق وقوانين الخصوصية)، (4) الانتقال للخطوة الثانية إن لم تُحل المشكلة.</li>
+                            <li><strong>الخطوة الثانية — تحليل القضية بتوضيح المفاهيم ووضعها في سياقها:</strong> فحص وجود فراغات في السياسات وتوضيح أي التباسات مفهومية مرتبطة بها، ثم الانتقال للخطوة الثالثة.</li>
+                            <li><strong>الخطوة الثالثة — المداولة حول القضية الأخلاقية:</strong> تطبيق النظريات الأخلاقية وتبرير الموقف وفق معايير وقواعد المنطق الناجح.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 7: الفصل 2 (1/4) الأخلاق وقواعد السلوك والحاجة للنظريات -->
+        <section class="slide" data-theme="ch2" data-chapter="الفصل الثاني" data-title="الأخلاق وقواعد السلوك والحاجة للنظريات" data-study="true">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثاني (1 / 4) · بدون العوائق</span>
+                    <h2 class="slide-title">الأخلاق، قواعد السلوك، والحاجة للنظريات الأخلاقية</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">تعريف</span>
+                        <h3 class="card-title">الأخلاق وقواعد السلوك (Rules of Conduct)</h3>
+                        <p class="card-text">الأخلاق هي نظام من القواعد التي توجه السلوك الإنساني، ومجموعة من المبادئ التي تُستخدم لتقييم تلك القواعد؛ وتتكون من قواعد للسلوك.</p>
+                        <ul class="alist">
+                            <li><strong>المستوى الجزئي (Micro Level):</strong> توجيهات ترشد أفعالنا الفردية واختياراتنا الأخلاقية على مستوى السلوك الفردي.</li>
+                            <li><strong>المستوى الكلي (Macro Level):</strong> السياسات الاجتماعية والمعايير المجتمعية التي ترشد السلوك على المستوى العام.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card highlight-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">أهمية النظرية</span>
+                        <h3 class="card-title">الحاجة للنظريات الأخلاقية</h3>
+                        <p class="card-text">النظرية الأخلاقية، مثل النظرية العلمية، توفر إطارًا لتحليل القضايا الأخلاقية بمخطط يتميز بـ:</p>
+                        <div class="pill-row">
+                            <span class="mini-pill">الاتساق الداخلي</span>
+                            <span class="mini-pill">التماسك</span>
+                            <span class="mini-pill">الشمولية</span>
+                            <span class="mini-pill">المنهجية</span>
+                        </div>
+                        <p class="card-text" style="margin-top:6px;">وذلك لإرشادنا في قراراتنا الأخلاقية المتعلقة بالتكنولوجيا السيبرانية.</p>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 8: الفصل 2 (2/4) النظريات القائمة على العواقب (النفعية) -->
+        <section class="slide" data-theme="ch2" data-chapter="الفصل الثاني" data-title="النظريات القائمة على العواقب (النفعية)" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثاني (2 / 4)</span>
+                    <h2 class="slide-title">النظريات الأخلاقية القائمة على العواقب (النفعية)</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">المبدأ والأنواع</span>
+                        <h3 class="card-title">النفعية الفعلية مقابل النفعية القاعدية</h3>
+                        <ul class="alist">
+                            <li><strong>المبدأ العام:</strong> يتحدد الصواب والخطأ للأفعال حسب النتائج أو العواقب؛ الفعل أخلاقي إذا أدى إلى أفضل نتائج ممكنة وغير أخلاقي إذا كانت نتائجه ضارة.</li>
+                            <li><strong>النفعية الفعلية (Act Utilitarianism):</strong> تقيّم كل فعل بمفرده حسب نتائجه (أعظم خير لأكبر عدد). <em>نقدها:</em> في حياتنا اليومية لا نتأمل كل فعل منفردًا (مثل سؤال: هل أسرق هذا البرنامج الآن؟) بل نتبع قواعد عامة.</li>
+                            <li><strong>النفعية القاعدية (Rule Utilitarianism):</strong> تقيّم الفعل X بناءً على عواقب اتباع القاعدة العامة Y التي ينتمي إليها؛ إذا حققت القاعدة أكبر منفعة للمجتمع فالفعل أخلاقي، مما يمنع استغلال الأقلية لصالح الأغلبية.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card highlight-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">دراسة حالة</span>
+                        <h3 class="card-title">مثال دولة «نوميريكا» (المساهمة العمالية الإلزامية)</h3>
+                        <p class="card-text">مقترح بإجبار <strong>1% من السكان</strong> عبر قرعة على العمل 10 سنوات برواتب قليلة في مصانع حكومية لخفض أسعار رقائق الحاسوب وإسعاد <strong>99% من المواطنين</strong>.</p>
+                        <ul class="alist">
+                            <li><strong>الأنصار:</strong> يبررونها بالمنفعة والرفاهية العامة للأغلبية (99%).</li>
+                            <li><strong>المعارضون:</strong> يرفضونها لانتهاكها الحرية الفردية والمساواة وكرامة الإنسان.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 9: الفصل 2 (3/4) الواجب، العقود، والشخصية الفضيلة -->
+        <section class="slide" data-theme="ch2" data-chapter="الفصل الثاني" data-title="نظريات الواجب والعقود والشخصية الفضيلة" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثاني (3 / 4)</span>
+                    <h2 class="slide-title">نظريات الواجب، العقود، والشخصية الفضيلة</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card highlight-card span-7">
+                    <div class="card-body">
+                        <span class="card-tag">Deontological Ethics</span>
+                        <h3 class="card-title">النظريات القائمة على الواجب (الإلزامية)</h3>
+                        <ul class="alist">
+                            <li>الصواب والخطأ لا يتحدد بالعواقب بل بالواجبات والالتزامات العقلانية؛ لا يجوز استخدام البشر كوسيلة بل كغايات في حد ذاتهم.</li>
+                            <li><strong>الواجب القطعي:</strong> التصرف دائمًا وفق قاعدة قابلة للتعميم عالميًا (Universalizable) تنطبق على الجميع بعدل وموضوعية دون استثناء.</li>
+                            <li><strong>مثال الطالب بيل والأستاذ كانتينغ:</strong> برّر بيل تأخيره في تسليم الورقة بأنه يخفف ضغط التصحيح، فأوضح الأستاذ أنه لو عمّمنا ذلك وأجّل جميع الطلاب أوراقهم لانهار مفهوم القواعد.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-5">
+                    <div class="card-body">
+                        <span class="card-tag">نظريتان أخريان</span>
+                        <h3 class="card-title">العقد الاجتماعي &amp; الشخصية الفضيلة</h3>
+                        <ul class="alist">
+                            <li><strong>النظريات القائمة على العقود (العقد الاجتماعي):</strong> النظام الأخلاقي ينشأ من اتفاقيات بين الأفراد لحماية مصالحهم وضمان الأمن.</li>
+                            <li><strong>النظريات القائمة على الشخصية الفضيلة (Virtue Ethics):</strong> تركز على تطوير شخصية أخلاقية قوية والنمو والتعليم الأخلاقي بدلًا من الالتزام الصارم بالقواعد أو النتائج.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 10: الفصل 2 (4/4) جدول المقارنة التطبيقية -->
+        <section class="slide" data-theme="ch2" data-chapter="الفصل الثاني" data-title="جدول المقارنة التطبيقية للنظريات الأربع" data-study="true">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثاني (4 / 4)</span>
+                    <h2 class="slide-title">جدول المقارنة التطبيقية للنظريات الأخلاقية الأربع</h2>
+                </div>
+            </div>
+            <div class="bento-card">
+                <div class="card-body">
+                    <div class="table-wrap">
+                        <table class="atable">
+                            <thead>
+                                <tr>
+                                    <th style="width:26%;">النظرية الأخلاقية</th>
+                                    <th>المثال التطبيقي في الفضاء الرقمي</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>القائمة على الموقف/العواقب (النفعية)</strong></td>
+                                    <td>شركة برمجيات تطور برنامجًا لجمع البيانات الشخصية وتزن بين تحسين الخدمة واحتمالية انتهاك الخصوصية؛ إذا فاقت الفوائد العامة الأضرار فاستخدامه أخلاقي.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>القائمة على الواجب</strong></td>
+                                    <td>موظف يكتشف ثغرة أمنية؛ حتى لو أدى استغلالها لأرباح كبيرة فهو ملزم أخلاقيًا بالإبلاغ عنها لأن الصدق وحماية الآخرين واجب مطلق.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>القائمة على العقود</strong></td>
+                                    <td>منصة تلتزم بسياسة الخصوصية التي وقّع عليها المستخدمون؛ احترام حقوقهم التزام أخلاقي حتى دون فائدة مباشرة للشركة.</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>القائمة على الشخصية الفضيلة</strong></td>
+                                    <td>مبرمج يعتاد كتابة كود آمن وموثوق دائمًا لأنه يسعى ليكون أمينًا وموثوقًا، فالأخلاق جزء من شخصيته.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- الشريحة 11: الفصل 3 (1/3) الالتزامات والبرمجيات الحرجة للسلامة -->
+        <section class="slide" data-theme="ch3" data-chapter="الفصل الثالث" data-title="الالتزامات والبرمجيات الحرجة للسلامة" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثالث (1 / 3) · بدون التعريفات الأولى</span>
+                    <h2 class="slide-title">الالتزامات المهنية والبرمجيات الحرجة للسلامة</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-5">
+                    <div class="card-body">
+                        <span class="card-tag">3 فرص كبرى</span>
+                        <h3 class="card-title">الالتزامات الأخلاقية الخاصة لمهندسي البرمجيات</h3>
+                        <ul class="alist">
+                            <li>1. القيام بالخير أو التسبب في الضرر.</li>
+                            <li>2. تمكين الآخرين من القيام بالخير أو التسبب في الضرر.</li>
+                            <li>3. التأثير على الآخرين للقيام بالخير أو التسبب في الضرر.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card highlight-card span-7">
+                    <div class="card-body">
+                        <span class="card-tag">Safety-Critical Software</span>
+                        <h3 class="card-title">البرمجيات الحرجة للسلامة</h3>
+                        <p class="card-text">هي الأنظمة التي يمكن أن يكون لها تأثير مباشر يهدد الحياة.</p>
+                        <ul class="alist">
+                            <li><strong>أمثلة مباشرة:</strong> أنظمة الطائرات والتحكم في حركة المرور الجوي، المفاعلات النووية، أنظمة الصواريخ، أنظمة العلاج الطبي.</li>
+                            <li><strong>النطاق الموسّع (تصميم الأنظمة والهياكل الفيزيائية التي يهدد فشلها الحياة):</strong> تصميم الجسور والمباني، اختيار مواقع التخلص من المياه، تطوير النماذج التحليلية للعلاج الطبي.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 12: الفصل 3 (2/3) مدونات IEEE و ACM -->
+        <section class="slide" data-theme="ch3" data-chapter="الفصل الثالث" data-title="مدونات الأخلاقيات المهنية (IEEE & ACM)" data-study="true">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثالث (2 / 3)</span>
+                    <h2 class="slide-title">مدونات الأخلاقيات المهنية (IEEE &amp; ACM) وأغراضها وشروطها</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">IEEE &amp; ACM</span>
+                        <h3 class="card-title">مدونات الجمعيات المهنية</h3>
+                        <ul class="alist">
+                            <li><strong>مدونة IEEE (10 توجيهات — الأربعة الأولى):</strong> (1) تحمل المسؤولية عند اتخاذ القرارات الهندسية بما يتوافق مع سلامة وصحة ورفاهية الجمهور، (2) تجنب تضارب المصالح الحقيقي أو المحتمل، (3) التحلي بالصدق، (4) رفض الرشوة بجميع أشكالها.</li>
+                            <li><strong>مدونة ACM (24 وجوبًا):</strong> الواجبات العامة الـ 8 (المساهمة في المجتمع ورفاهية البشر، تجنب إيذاء الآخرين، الصدق والثقة، العدل ومنع التمييز، احترام حقوق الملكية والاختراع، منح الفضل للملكية الفكرية، احترام الخصوصية، احترام السرية) + المسؤوليات المهنية (أعلى جودة، الكفاءة) + 6 واجبات قيادية تنظيمية + مكون الامتثال (توجيهان: التمسك بالمبادئ واعتبار الانتهاكات غير متوافقة مع العضوية).</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">الأغراض والشروط</span>
+                        <h3 class="card-title">أغراض المدونات (6) وشروط فعاليتها (5)</h3>
+                        <ul class="alist">
+                            <li><strong>أغراض المدونات (6):</strong> تنظيم الأعضاء، الإلهام، التعليم، الإرشاد، المساءلة، التنفيذ (التأديبي/الجزائي).</li>
+                            <li><strong>شروط فعالية المدونة (5):</strong> الوضوح والشمول، التحديد العملي، شمول المبادئ العامة والأخلاقية، فاعلية الإرشاد، ومواجهة التحديات الهندسية (التوازن بين السرية والشفافية).</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 13: الفصل 3 (3/3) الإبلاغ عن المخالفات -->
+        <section class="slide" data-theme="ch3" data-chapter="الفصل الثالث" data-title="الإبلاغ عن المخالفات (Whistle-Blowing)" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الثالث (3 / 3)</span>
+                    <h2 class="slide-title">الإبلاغ عن المخالفات (Whistle-Blowing)</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">التعريف والمتطلبات والأنواع</span>
+                        <h3 class="card-title">مفهوم الإبلاغ عن المخالفات</h3>
+                        <ul class="alist">
+                            <li><strong>التعريف:</strong> الإفصاح الطوعي عن معلومات غير عامة كاحتجاج أخلاقي من عضو أو عضو سابق في منظمة، خارج القنوات الرسمية، لجمهور مناسب، حول سلوك غير قانوني و/أو غير أخلاقي يعارض المصلحة العامة.</li>
+                            <li><strong>المتطلبات الثلاثة للمعلومات:</strong> (1) غير عامة، (2) مكشوفة طوعًا من عضو أو سابق، (3) مقدمة لجمهور مناسب (وعن سلوك غير قانوني/أخلاقي وضار بالجمهور).</li>
+                            <li><strong>الأنواع:</strong> داخلي (للمشرفين داخل المنظمة) مقابل خارجي؛ شخصي (مثل تحرش يؤثر على الفرد مباشرة) مقابل غير شخصي؛ حكومي (انتهاك سلطة أو مال في وكالة حكومية) مقابل غير حكومي.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card highlight-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">5 شروط أخلاقية</span>
+                        <h3 class="card-title">شروط السماح الأخلاقي للإبلاغ عن المخالفات</h3>
+                        <ul class="alist">
+                            <li>1. وجود ضرر كبير وملحوظ للجمهور.</li>
+                            <li>2. إبلاغ المشرف المباشر.</li>
+                            <li>3. استنفاد الإجراءات الداخلية حتى مجلس الإدارة.</li>
+                            <li>4. وجود أدلة موثقة تقنع مراقبًا عادلًا.</li>
+                            <li>5. أسباب جيدة للاعتقاد بأن الكشف سيحدث التغيير المطلوب.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+            <details class="optional-note">
+                <summary>ملاحظة: قسم المسؤولية والالتزام القانوني والمساءلة ومشكلة الأيادي الكثيرة موسوم بـ «غير داخل» في السلايد — اضغط للعرض للاحتياط</summary>
+                <p class="card-text"><strong>المسؤولية الأخلاقية:</strong> تنسب اللوم/الثناء للأفراد (ذنب وعار). <strong>الالتزام القانوني:</strong> لا ينسب اللوم الأخلاقي ويُطبق غالبًا على الشركات مع تعويض. <strong>المساءلة (Accountability):</strong> أوسع، تشمل الأفراد والمجموعات والشركات وتحل <strong>مشكلة «الأيادي الكثيرة»</strong> بتحميل عدة أفراد والمنظمة المسؤولية معًا دون إعفاء الآخرين.</p>
+            </details>
+        </section>
+
+        <!-- الشريحة 14: الفصل 4 (1/3) التغييرات ووجهات النظر وأهمية الخصوصية -->
+        <section class="slide" data-theme="ch4" data-chapter="الفصل الرابع" data-title="تأثير التقنية ووجهات نظر وأهمية الخصوصية" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الرابع (1 / 3) · بدون مقدمة الخصوصية في العصر الرقمي</span>
+                    <h2 class="slide-title">تأثير التقنيات السيبرانية، وجهات النظر، وأهمية الخصوصية</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">4 تغييرات</span>
+                        <h3 class="card-title">التغييرات الأربع المرتبطة بالتقنيات السيبرانية</h3>
+                        <ul class="alist">
+                            <li><strong>1. الكمية:</strong> مساحة تخزين قليلة جدًا وجمع سهل نسبيًا.</li>
+                            <li><strong>2. السرعة:</strong> نقل المعلومات في أجزاء من الثانية عبر الشبكات والاتصال اللاسلكي.</li>
+                            <li><strong>3. المدة الزمنية:</strong> إمكانية الاحتفاظ بالمعلومات إلى أجل غير مسمى.</li>
+                            <li><strong>4. النوع:</strong> إنشاء ملفات إلكترونية مفصلة عن المعاملات والمشتريات والأماكن تكشف أنماط التفضيلات والسلوكيات.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">3 وجهات نظر + الأهمية</span>
+                        <h3 class="card-title">وجهات النظر الثلاث وأهمية الخصوصية</h3>
+                        <ul class="alist">
+                            <li><strong>خصوصية إمكانية الوصول:</strong> أن يُترك الفرد بمفرده بعيدًا عن أي تدخل في مساحته الشخصية.</li>
+                            <li><strong>خصوصية القرار:</strong> الحرية من التدخل في اختيارات الفرد وقراراته.</li>
+                            <li><strong>الخصوصية المعلوماتية:</strong> التحكم في تدفق المعلومات الشخصية وطرق جمعها وتبادلها.</li>
+                            <li><strong>أهمية الخصوصية:</strong> قيمة جوهرية وأدواتية (وسيلة وغاية، ضرورية للثقة والصداقة)؛ تعبير عن الأمن؛ درع حماية (من الإكراه والضغط الاجتماعي، تمنع التوجه نحو الطاعة وتدعم الديمقراطية)؛ وبُعد مزدوج (فردي واجتماعي).</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 15: الفصل 4 (2/3) جمع البيانات وتحليلها -->
+        <section class="slide" data-theme="ch4" data-chapter="الفصل الرابع" data-title="جمع البيانات الشخصية وتحليلها" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الرابع (2 / 3)</span>
+                    <h2 class="slide-title">جمع البيانات الشخصية وتحليلها</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">طرق الجمع المثيرة للجدل</span>
+                        <h3 class="card-title">مراقبة البيانات، الكوكيز، و RFID</h3>
+                        <ul class="alist">
+                            <li><strong>مراقبة البيانات (Dataveillance):</strong> رصد البيانات وتسجيلها ومعالجتها (مثل الكاميرات، أنظمة E-ZPass، و«المشرفون غير المرئيين» أي الحواسيب التي تراقب الموظفين على مدار الساعة).</li>
+                            <li><strong>ملفات الكوكيز (Cookies):</strong> ملفات نصية يرسلها الموقع ويخزنها على القرص الصلب للمستخدم لتتبع تفضيلاته واسترجاعها لاحقًا (غالبًا دون علمه أو موافقته).</li>
+                            <li><strong>التعريف بموجات الراديو (RFID):</strong> تتكون من وسم (Microchip لتخزين البيانات + هوائي يبث عبر موجات الراديو) وقارئ (هوائي استقبال + جهاز يحول الإشارة الراديوية التناظرية لصيغة حاسوبية).</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">تحليل البيانات</span>
+                        <h3 class="card-title">البيانات الضخمة، تنقيب البيانات، وتنقيب الويب</h3>
+                        <ul class="alist">
+                            <li><strong>البيانات الضخمة (Big Data):</strong> تحليل مجموعات بيانات كبيرة ومعقدة؛ تُفهم بثلاثة عوامل رئيسية: الحجم، التعقيد، التقنيات/الأدوات.</li>
+                            <li><strong>تنقيب البيانات (Data Mining):</strong> خوارزميات ذكاء اصطناعي لمعالجة وتحليل أنماط ضمنية داخل قواعد البيانات أو مستودعات البيانات (Data Warehousing) لاكتشاف معلومات وتصنيفات جديدة لم تكن صريحة.</li>
+                            <li><strong>تنقيب الويب (Web Mining):</strong> تطبيق تنقيب البيانات لاكتشاف الأنماط من شبكة الويب، ويستخدمه المسوّقون في الإعلانات والحملات الترويجية.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 16: الفصل 4 (3/3) NPI vs PPI ومحركات البحث والتشريعات -->
+        <section class="slide" data-theme="ch4" data-chapter="الفصل الرابع" data-title="NPI vs PPI ومحركات البحث والتشريعات" data-study="true" data-priority="high">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">الفصل الرابع (3 / 3)</span>
+                    <h2 class="slide-title">الخصوصية في الأماكن العامة، محركات البحث، والتشريعات</h2>
+                </div>
+            </div>
+            <div class="bento-grid">
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">NPI vs. PPI</span>
+                        <h3 class="card-title">المعلومات الشخصية غير العامة مقابل العامة</h3>
+                        <ul class="alist">
+                            <li><strong>المعلومات الشخصية غير العامة (NPI):</strong> سرية وحساسة بطبيعتها (كالسجلات المالية والطبية)، ويمكن دمجها ومطابقتها محوسبًا، وحظيت بقوانين وسياسات حماية.</li>
+                            <li><strong>المعلومات الشخصية العامة (PPI):</strong> ليست سرية ولا حساسة (مثل مكان العمل، المدرسة، نوع السيارة)، لم تحظَ بنفس الحماية، ويدعو المدافعون لتوسيع الحماية القانونية والمعيارية لتشملها.</li>
+                        </ul>
+                    </div>
+                </article>
+                <article class="bento-card span-6">
+                    <div class="card-body">
+                        <span class="card-tag">محركات البحث والتشريعات</span>
+                        <h3 class="card-title">مخاوف محركات البحث وتنظيم الصناعة</h3>
+                        <ul class="alist">
+                            <li><strong>محركات البحث (نوعا المخاوف):</strong> (1) تسجيل وأرشفة كل طلب بحث (مثل Google)، (2) تمكين المستخدمين من الحصول على ثروة من المعلومات الشخصية عن الأفراد بسهولة.</li>
+                            <li><strong>أدوات تعزيز الخصوصية (PETs):</strong> مثل TrackMeNot و Anonymizer للتصفح المجهول وتقليل التتبع، لكنها غير كافية بمفردها.</li>
+                            <li><strong>التنظيم الذاتي والحوادث:</strong> مثل TRUSTe (شارات ثقة وتدقيق وشكاوى) لكن فعاليتها محدودة؛ وحوادث مثل Toysmart.com وتتبع Safari من Google أظهرت ثغرات، كما أثارت مشاركة البيانات بين خدمات Google المتكاملة جدلًا واسعًا.</li>
+                        </ul>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- الشريحة 17: استوديو البطاقات التعليمية (Flashcards) -->
+        <section class="slide" data-theme="studio" data-chapter="البطاقات" data-title="استوديو البطاقات التعليمية (16 بطاقة)">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">استوديو المراجعة · 16 بطاقة تعليمية</span>
+                    <h2 class="slide-title">البطاقات التعليمية التفاعلية</h2>
+                </div>
+                <span class="card-tag" id="fcMasteryBadge">أتقنت: 0 / 16</span>
+            </div>
+
+            <div class="studio-toolbar">
+                <div class="filter-row">
+                    <button type="button" class="filter-pill active" data-fc-filter="all" onclick="filterFC('all', this)">الكل</button>
+                    <button type="button" class="filter-pill" data-fc-filter="1" onclick="filterFC('1', this)">ف1</button>
+                    <button type="button" class="filter-pill" data-fc-filter="2" onclick="filterFC('2', this)">ف2</button>
+                    <button type="button" class="filter-pill" data-fc-filter="3" onclick="filterFC('3', this)">ف3</button>
+                    <button type="button" class="filter-pill" data-fc-filter="4" onclick="filterFC('4', this)">ف4</button>
+                    <button type="button" class="filter-pill" data-fc-filter="retry" onclick="filterFC('retry', this)">للمراجعة ↺</button>
+                </div>
+                <button type="button" class="filter-pill" onclick="shuffleFC()">خلط البطاقات</button>
+            </div>
+
+            <div class="fc-scene" id="fcScene" onclick="flipFC()" tabindex="0" role="button" aria-label="اقلب البطاقة">
+                <div class="fc-inner" id="fcInner">
+                    <div class="fc-face">
+                        <span class="card-tag" id="fcTag">الفصل الأول</span>
+                        <h3 class="card-title" style="font-size:1.18rem;" id="fcFront">...</h3>
+                        <span style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);">اضغط لقلب البطاقة</span>
+                    </div>
+                    <div class="fc-face fc-back">
+                        <span class="card-tag">الإجابة الأكاديمية</span>
+                        <p class="card-text" style="color:#FFFFFF;" id="fcBack">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="fc-grade-row">
+                <button type="button" class="grade-btn know" id="fcKnowBtn" onclick="gradeFC('known')">أعرفها ✓</button>
+                <button type="button" class="grade-btn retry" id="fcRetryBtn" onclick="gradeFC('retry')">أعدها لاحقًا ↺</button>
+            </div>
+
+            <div style="max-width:740px;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+                <button type="button" class="btn-glass" onclick="prevFC()">السابقة</button>
+                <span style="font-family:var(--font-mono);font-size:13px;color:var(--text-muted);" id="fcCount">1 / 16</span>
+                <button type="button" class="btn-light" onclick="nextFC()">التالية</button>
+            </div>
+        </section>
+
+        <!-- الشريحة 18: الاختبار الأكاديمي السريع (Quick Quiz) -->
+        <section class="slide" data-theme="studio" data-chapter="الاختبار" data-title="الاختبار الأكاديمي السريع (12 سؤالًا)">
+            <div class="slide-head">
+                <div>
+                    <span class="slide-kicker">التقييم الذاتي · 12 سؤالًا</span>
+                    <h2 class="slide-title">الاختبار الأكاديمي السريع</h2>
+                </div>
+                <span class="card-tag" id="qTimerBadge" style="display:none;font-family:var(--font-mono);">00:00</span>
+            </div>
+
+            <div class="studio-toolbar" style="max-width:780px;width:100%;margin:0 auto 12px;">
+                <div class="filter-row">
+                    <button type="button" class="filter-pill active" data-q-filter="all" onclick="setQuizFilter('all', this)">الكل (12)</button>
+                    <button type="button" class="filter-pill" data-q-filter="1" onclick="setQuizFilter('1', this)">ف1</button>
+                    <button type="button" class="filter-pill" data-q-filter="2" onclick="setQuizFilter('2', this)">ف2</button>
+                    <button type="button" class="filter-pill" data-q-filter="3" onclick="setQuizFilter('3', this)">ف3</button>
+                    <button type="button" class="filter-pill" data-q-filter="4" onclick="setQuizFilter('4', this)">ف4</button>
+                </div>
+                <div style="display:flex;gap:6px;">
+                    <button type="button" class="filter-pill" id="qShuffleBtn" onclick="toggleQuizShuffle()">خلط</button>
+                    <button type="button" class="filter-pill" id="qTimerToggleBtn" onclick="toggleQuizTimer()">⏱ مؤقت</button>
+                </div>
+            </div>
+
+            <div class="bento-card" id="quizBox" style="max-width:780px;width:100%;margin:0 auto;">
+                <div class="card-body">
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-family:var(--font-mono);font-size:12px;color:var(--text-muted);" id="qProg">QUESTION 1 / 12</span>
+                        <span class="card-tag" id="qScore">النتيجة: 0</span>
+                    </div>
+                    <div class="quiz-progress-track">
+                        <div class="quiz-progress-fill" id="qProgressFill"></div>
+                    </div>
+                    <h3 class="card-title" style="margin:4px 0;" id="qText">...</h3>
+                    <div style="display:flex;flex-direction:column;gap:8px;" id="qOpts"></div>
+                    <div class="quiz-fb" id="qFb"></div>
+                    <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                        <button type="button" class="btn-light" id="qNext" style="display:none;" onclick="nextQ()">السؤال التالي</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bento-card" id="quizRes" style="display:none;max-width:780px;width:100%;margin:0 auto;text-align:center;">
+                <div class="card-body" style="align-items:center;padding:12px 0;">
+                    <span class="card-tag" style="font-size:0.95rem;padding:5px 16px;" id="qFinalBadge">12 / 12</span>
+                    <h3 class="slide-title" style="margin:6px 0;" id="qFinalTitle">اكتمل الاختبار بنجاح</h3>
+                    <p class="card-text" id="qFinalMsg"></p>
+                    <div style="display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:10px;">
+                        <button type="button" class="btn-light" onclick="restartQ()">إعادة الاختبار</button>
+                        <button type="button" class="btn-glass" id="qRetryWrongBtn" style="display:none;" onclick="retryWrongQuestions()">إعادة الأسئلة الخاطئة فقط</button>
+                    </div>
+                    <div class="wrong-review-list" id="qWrongList"></div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- =========================================================
+         شريط التحكم السفلي العائم (Bottom Control Dock)
+    ========================================================= -->
+    <div class="bottom-dock-wrap">
+        <div class="bottom-dock" aria-label="التحكم في الشرائح">
+            <button type="button" class="dock-nav-btn" id="dockPrev" onclick="prevSlide()" aria-label="الشريحة السابقة">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 18l6-6-6-6"/></svg>
+                <span class="lbl">السابق</span>
+            </button>
+
+            <div class="segmented-bar" id="segmentedBar" aria-label="شريط تقدم الشرائح"></div>
+
+            <!-- شريط مدمج للهاتف يفتح نظرة عامة على الشرائح عند الضغط -->
+            <button type="button" class="mobile-progress-pill" onclick="openOverview()" aria-label="عرض جميع الشرائح ونسبة التقدم">
+                <div class="mobile-progress-meta">
+                    <span id="mobileChapterLabel">الغلاف</span>
+                    <span id="mobilePctLabel">0%</span>
+                </div>
+                <div class="mobile-progress-track">
+                    <div class="mobile-progress-fill" id="mobileProgressFill"></div>
+                </div>
+            </button>
+
+            <div class="dock-actions">
+                <button type="button" class="star-btn" id="starToggleBtn" onclick="toggleCurrentStarred()" title="تحديد الشريحة كمهمة للامتحان" aria-label="تمييز الشريحة بنجمة">☆</button>
+                <button type="button" class="review-btn" id="reviewToggleBtn" onclick="toggleCurrentReviewed()" aria-label="تحديد الشريحة كمراجعة">
+                    <span>✓</span>
+                    <span class="rev-lbl">تمت المراجعة</span>
+                </button>
+                <span class="pct-badge" id="pctBadge">0%</span>
+            </div>
+
+            <button type="button" class="dock-nav-btn" id="dockNext" onclick="nextSlide()" aria-label="الشريحة التالية">
+                <span class="lbl">التالي</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- نافذة البحث الفوري (Ctrl+K) -->
+    <div class="modal-overlay" id="searchModal" role="dialog" aria-modal="true" aria-label="البحث في الشرائح">
+        <div class="modal-box">
+            <div class="modal-head">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9C9C9D" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" class="cmd-input" id="searchInput" placeholder="ابحث في جميع الشرائح (مثال: الأخ الأكبر، النفعية، RFID، الواجب القطعي)..." autocomplete="off">
+                <button type="button" class="icon-btn" onclick="closeModals()">إغلاق</button>
+            </div>
+            <div class="modal-body" id="searchResults"></div>
+        </div>
+    </div>
+
+    <!-- نافذة نظرة عامة على جميع الشرائح (G) مع فلاتر الامتحان -->
+    <div class="modal-overlay" id="overviewModal" role="dialog" aria-modal="true" aria-label="نظرة عامة على الشرائح">
+        <div class="modal-box wide">
+            <div class="modal-head" style="flex-wrap:wrap;">
+                <div style="display:flex;flex-direction:column;gap:3px;">
+                    <strong style="color:#FFFFFF;font-size:0.95rem;">نظرة عامة على الشرائح (18 شريحة)</strong>
+                    <span style="font-size:0.78rem;color:var(--text-muted);" id="overviewStatsText">جاهزية الامتحان: 0%</span>
+                </div>
+                <div style="display:flex;gap:6px;align-items:center;">
+                    <button type="button" class="icon-btn" onclick="jumpFirstUnreviewed()">أول شريحة غير مراجعة</button>
+                    <button type="button" class="icon-btn" onclick="closeModals()">إغلاق <span class="kbd">ESC</span></button>
+                </div>
+            </div>
+            <div style="padding:10px 14px 0;">
+                <div class="filter-row" id="overviewFilters">
+                    <button type="button" class="filter-pill active" onclick="setOverviewFilter('all', this)">الكل (18)</button>
+                    <button type="button" class="filter-pill" onclick="setOverviewFilter('high', this)">مهم جدًا</button>
+                    <button type="button" class="filter-pill" onclick="setOverviewFilter('unreviewed', this)">غير مراجعة</button>
+                    <button type="button" class="filter-pill" onclick="setOverviewFilter('starred', this)">المفضلة ★</button>
+                </div>
+            </div>
+            <div class="modal-body">
+                <div class="overview-grid" id="overviewGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         البرمجة التفاعلية (JavaScript)
+    ========================================================= -->
+    <script>
+        const slides = Array.from(document.querySelectorAll('.slide'));
+        const totalSlides = slides.length;
+        let currentSlide = 0;
+
+        /* استرجاع التقدم والمفضلة وحجم الخط بأمان */
+        function readStorage(key, fallback) {
+            try {
+                const raw = localStorage.getItem(key);
+                return raw ? JSON.parse(raw) : fallback;
+            } catch (err) {
+                return fallback;
+            }
+        }
+        function writeStorage(key, val) {
+            try {
+                localStorage.setItem(key, JSON.stringify(val));
+            } catch (err) { /* تجاهل أخطاء التخزين الخاص */ }
+        }
+
+        let reviewedSlides = readStorage('cyberethics_deck_reviewed', []);
+        let starredSlides = readStorage('cyberethics_deck_starred', []);
+        let fcStatusMap = readStorage('cyberethics_fc_status', {});
+        const fontCycle = ['md', 'lg', 'sm'];
+        let fontIdx = Math.max(0, fontCycle.indexOf(readStorage('cyberethics_font', 'md')));
+
+        const themeColorMap = {
+            ch1: 'var(--c-ch1)',
+            ch2: 'var(--c-ch2)',
+            ch3: 'var(--c-ch3)',
+            ch4: 'var(--c-ch4)',
+            studio: 'var(--c-studio)'
+        };
+
+        /* إضافة شريط التسميع في كل شريحة دراسية تلقائيًا */
+        slides.forEach(s => {
+            if (s.dataset.study === 'true') {
+                const banner = document.createElement('div');
+                banner.className = 'recall-banner';
+                banner.innerHTML = `
+                    <span>وضع التسميع نشط — اضغط على أي فقرة لإظهار إجابتها</span>
+                    <button type="button" class="recall-reveal-all" onclick="revealAllInCurrentSlide()">إظهار الكل في الشريحة</button>
+                `;
+                const head = s.querySelector('.slide-head');
+                if (head) head.insertAdjacentElement('afterend', banner);
+            }
+        });
+
+        /* تطبيق حجم الخط المحفوظ */
+        function applyFontSize() {
+            const mode = fontCycle[fontIdx];
+            document.body.setAttribute('data-font', mode);
+            const labels = { sm: 'أ-', md: 'أ', lg: 'أ+' };
+            document.getElementById('fontCycleLabel').textContent = labels[mode];
+            writeStorage('cyberethics_font', mode);
+        }
+        function cycleFontSize() {
+            fontIdx = (fontIdx + 1) % fontCycle.length;
+            applyFontSize();
+        }
+        applyFontSize();
+
+        /* وضع التسميع النشط (Active Recall) */
+        function toggleRecallMode() {
+            const isOn = document.body.getAttribute('data-recall') === 'on';
+            document.body.setAttribute('data-recall', isOn ? 'off' : 'on');
+            document.getElementById('recallToggleBtn').classList.toggle('active-mode', !isOn);
+            if (isOn) {
+                document.querySelectorAll('.revealed').forEach(el => el.classList.remove('revealed'));
+            }
+        }
+
+        function revealAllInCurrentSlide() {
+            const active = slides[currentSlide];
+            active.querySelectorAll('.card-text, .alist li, .mini-pill, table.atable td:nth-child(2)').forEach(el => {
+                el.classList.add('revealed');
+            });
+        }
+
+        /* الضغط على العناصر المخفية أثناء وضع التسميع لإظهارها/إخفائها */
+        document.getElementById('deckStage').addEventListener('click', e => {
+            if (document.body.getAttribute('data-recall') !== 'on') return;
+            const target = e.target.closest('.card-text, .alist li, .mini-pill, table.atable td:nth-child(2)');
+            if (target && target.closest('.slide[data-study="true"]')) {
+                target.classList.toggle('revealed');
+            }
+        });
+
+        /* بناء شريط التقدم المجزأ (18 قطعة) */
+        const segmentedBar = document.getElementById('segmentedBar');
+        slides.forEach((s, idx) => {
+            const seg = document.createElement('button');
+            seg.type = 'button';
+            seg.className = 'seg';
+            seg.style.setProperty('--seg-color', themeColorMap[s.dataset.theme]);
+            seg.title = `${String(idx + 1).padStart(2, '0')} — ${s.dataset.title}`;
+            seg.setAttribute('aria-label', `الانتقال إلى الشريحة ${idx + 1}`);
+            seg.onclick = () => goToSlide(idx);
+            segmentedBar.appendChild(seg);
+        });
+
+        function updateUI() {
+            const activeEl = slides[currentSlide];
+            const theme = activeEl.dataset.theme;
+            document.body.setAttribute('data-theme', theme);
+
+            slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+            activeEl.scrollTop = 0;
+
+            /* عداد الشرائح */
+            document.getElementById('slideCounter').textContent = `${String(currentSlide + 1).padStart(2, '0')} / ${totalSlides}`;
+
+            /* حالة الأسهم */
+            const isFirst = currentSlide === 0;
+            const isLast = currentSlide === totalSlides - 1;
+            document.getElementById('sidePrev').disabled = isFirst;
+            document.getElementById('dockPrev').disabled = isFirst;
+            document.getElementById('sideNext').disabled = isLast;
+            document.getElementById('dockNext').disabled = isLast;
+
+            /* تحديث أزرار الفصول العلوية وشريط الهواتف */
+            document.querySelectorAll('.jump-btn').forEach(btn => {
+                const j = Number(btn.dataset.jump);
+                let match = false;
+                if (j === 0 && currentSlide === 0) match = true;
+                else if (j === 1 && currentSlide >= 1 && currentSlide <= 5) match = true;
+                else if (j === 6 && currentSlide >= 6 && currentSlide <= 9) match = true;
+                else if (j === 10 && currentSlide >= 10 && currentSlide <= 12) match = true;
+                else if (j === 13 && currentSlide >= 13 && currentSlide <= 15) match = true;
+                else if (j === 16 && currentSlide === 16) match = true;
+                else if (j === 17 && currentSlide === 17) match = true;
+                btn.classList.toggle('active', match);
+                if (match && btn.closest('#mobileChapterStrip')) {
+                    btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+            });
+
+            /* تحديث الشريط المجزأ */
+            const segs = segmentedBar.querySelectorAll('.seg');
+            segs.forEach((seg, i) => {
+                seg.classList.toggle('active', i === currentSlide);
+                const isRev = reviewedSlides.includes(i);
+                seg.classList.toggle('reviewed', isRev);
+                seg.style.backgroundColor = (i === currentSlide) ? '' : (isRev ? themeColorMap[slides[i].dataset.theme] : 'rgba(255,255,255,0.10)');
+            });
+
+            /* أزرار المراجعة والمفضلة */
+            const revBtn = document.getElementById('reviewToggleBtn');
+            const isCurrRev = reviewedSlides.includes(currentSlide);
+            revBtn.classList.toggle('done', isCurrRev);
+            const revLbl = revBtn.querySelector('.rev-lbl');
+            if (revLbl) revLbl.textContent = isCurrRev ? 'تمت المراجعة' : 'راجعتها';
+
+            const starBtn = document.getElementById('starToggleBtn');
+            const isStarred = starredSlides.includes(currentSlide);
+            starBtn.classList.toggle('starred', isStarred);
+            starBtn.textContent = isStarred ? '★' : '☆';
+
+            const pct = Math.round((reviewedSlides.length / totalSlides) * 100);
+            document.getElementById('pctBadge').textContent = `${pct}%`;
+
+            /* شريط التقدم المدمج للهاتف */
+            document.getElementById('mobileChapterLabel').textContent = activeEl.dataset.chapter;
+            document.getElementById('mobilePctLabel').textContent = `${pct}% مراجعة`;
+            document.getElementById('mobileProgressFill').style.width = `${Math.round(((currentSlide + 1) / totalSlides) * 100)}%`;
+        }
+
+        function goToSlide(idx) {
+            if (idx < 0 || idx >= totalSlides) return;
+            currentSlide = idx;
+            updateUI();
+        }
+        function nextSlide() { if (currentSlide < totalSlides - 1) goToSlide(currentSlide + 1); }
+        function prevSlide() { if (currentSlide > 0) goToSlide(currentSlide - 1); }
+
+        function toggleCurrentReviewed() {
+            if (reviewedSlides.includes(currentSlide)) {
+                reviewedSlides = reviewedSlides.filter(i => i !== currentSlide);
+            } else {
+                reviewedSlides.push(currentSlide);
+            }
+            writeStorage('cyberethics_deck_reviewed', reviewedSlides);
+            updateUI();
+        }
+
+        function toggleCurrentStarred() {
+            if (starredSlides.includes(currentSlide)) {
+                starredSlides = starredSlides.filter(i => i !== currentSlide);
+            } else {
+                starredSlides.push(currentSlide);
+            }
+            writeStorage('cyberethics_deck_starred', starredSlides);
+            updateUI();
+        }
+
+        /* توهج البطاقات على أجهزة المؤشر فقط */
+        if (window.matchMedia('(hover: hover)').matches) {
+            document.querySelectorAll('.bento-card').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const r = card.getBoundingClientRect();
+                    card.style.setProperty('--mouse-x', `${e.clientX - r.left}px`);
+                    card.style.setProperty('--mouse-y', `${e.clientY - r.top}px`);
+                });
+            });
+        }
+
+        /* =========================================================
+           النوافذ المنبثقة: البحث السريع + نظرة عامة وفلاتر الامتحان
+        ========================================================= */
+        const searchModal = document.getElementById('searchModal');
+        const overviewModal = document.getElementById('overviewModal');
+        const searchInput = document.getElementById('searchInput');
+        let currentOverviewFilter = 'all';
+
+        function closeModals() {
+            searchModal.classList.remove('open');
+            overviewModal.classList.remove('open');
+        }
+
+        function openSearch() {
+            closeModals();
+            searchModal.classList.add('open');
+            searchInput.value = '';
+            renderSearch('');
+            setTimeout(() => searchInput.focus(), 20);
+        }
+
+        function setOverviewFilter(filter, btn) {
+            currentOverviewFilter = filter;
+            document.querySelectorAll('#overviewFilters .filter-pill').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderOverviewGrid();
+        }
+
+        function renderOverviewGrid() {
+            const grid = document.getElementById('overviewGrid');
+            grid.innerHTML = '';
+            const pct = Math.round((reviewedSlides.length / totalSlides) * 100);
+            document.getElementById('overviewStatsText').textContent = `تمت مراجعة ${reviewedSlides.length} من ${totalSlides} شريحة (${pct}%) · المفضلة: ${starredSlides.length}`;
+
+            const filtered = slides.map((s, i) => ({ s, i })).filter(({ s, i }) => {
+                if (currentOverviewFilter === 'high') return s.dataset.priority === 'high';
+                if (currentOverviewFilter === 'unreviewed') return !reviewedSlides.includes(i);
+                if (currentOverviewFilter === 'starred') return starredSlides.includes(i);
+                return true;
+            });
+
+            if (!filtered.length) {
+                grid.innerHTML = '<div style="grid-column:1/-1;padding:24px;text-align:center;color:var(--text-muted);font-size:0.9rem;">لا توجد شرائح مطابقة لهذا التصنيف.</div>';
+                return;
+            }
+
+            filtered.forEach(({ s, i }) => {
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = 'mini-slide-card' + (i === currentSlide ? ' current' : '');
+                const marks = [
+                    s.dataset.priority === 'high' ? 'مهم' : '',
+                    starredSlides.includes(i) ? '★' : '',
+                    reviewedSlides.includes(i) ? '✓' : ''
+                ].filter(Boolean).join(' ');
+                card.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:11px;color:${themeColorMap[s.dataset.theme]};">
+                        <span>${String(i + 1).padStart(2, '0')} · ${s.dataset.chapter}</span>
+                        <span>${marks}</span>
+                    </div>
+                    <div style="color:#FFFFFF;font-weight:700;font-size:0.88rem;line-height:1.45;">${s.dataset.title}</div>
+                `;
+                card.onclick = () => { closeModals(); goToSlide(i); };
+                grid.appendChild(card);
+            });
+        }
+
+        function openOverview() {
+            closeModals();
+            renderOverviewGrid();
+            overviewModal.classList.add('open');
+        }
+
+        function jumpFirstUnreviewed() {
+            const firstIdx = slides.findIndex((_, i) => !reviewedSlides.includes(i));
+            closeModals();
+            goToSlide(firstIdx === -1 ? 0 : firstIdx);
+        }
+
+        searchModal.addEventListener('click', e => { if (e.target === searchModal) closeModals(); });
+        overviewModal.addEventListener('click', e => { if (e.target === overviewModal) closeModals(); });
+
+        function renderSearch(q) {
+            const wrap = document.getElementById('searchResults');
+            const query = q.trim().toLowerCase();
+            const matches = slides.map((s, i) => ({
+                idx: i,
+                chapter: s.dataset.chapter,
+                title: s.dataset.title,
+                text: s.innerText.replace(/\s+/g, ' ').trim()
+            })).filter(item => !query || item.text.toLowerCase().includes(query) || item.title.toLowerCase().includes(query));
+
+            if (!matches.length) {
+                wrap.innerHTML = '<div style="padding:20px;text-align:center;color:var(--text-muted);font-size:0.88rem;">لا توجد شرائح مطابقة لبحثك.</div>';
+                return;
+            }
+            wrap.innerHTML = '';
+            matches.forEach(m => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'cmd-item';
+                btn.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;color:#FFFFFF;font-weight:700;font-size:0.9rem;">
+                        <span>${String(m.idx + 1).padStart(2, '0')} — ${m.title}</span>
+                        <span style="color:var(--text-muted);font-size:0.75rem;font-weight:500;">${m.chapter}</span>
+                    </div>
+                    <div style="color:var(--text-muted);font-size:0.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${m.text}</div>
+                `;
+                btn.onclick = () => { closeModals(); goToSlide(m.idx); };
+                wrap.appendChild(btn);
+            });
+        }
+        searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+
+        document.addEventListener('keydown', e => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                searchModal.classList.contains('open') ? closeModals() : openSearch();
+                return;
+            }
+            if (e.key === 'Escape') { closeModals(); return; }
+            if (searchModal.classList.contains('open') || overviewModal.classList.contains('open')) return;
+            if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+
+            if (e.key === 'ArrowLeft') { e.preventDefault(); nextSlide(); }
+            else if (e.key === 'ArrowRight') { e.preventDefault(); prevSlide(); }
+            else if (e.code === 'Space' && document.activeElement.id !== 'fcScene') { e.preventDefault(); nextSlide(); }
+            else if (e.key === 'Home') { e.preventDefault(); goToSlide(0); }
+            else if (e.key === 'End') { e.preventDefault(); goToSlide(totalSlides - 1); }
+            else if (e.key.toLowerCase() === 'g') { e.preventDefault(); openOverview(); }
+        });
+
+        /* دعم السحب باللمس الموثوق للهواتف (منع التداخل مع التمرير العمودي والأفقي) */
+        let touchStartX = 0;
+        let touchStartY = 0;
+        let ignoreSwipe = false;
+        const deckStage = document.getElementById('deckStage');
+
+        deckStage.addEventListener('touchstart', e => {
+            if (searchModal.classList.contains('open') || overviewModal.classList.contains('open')) {
+                ignoreSwipe = true;
+                return;
+            }
+            const t = e.touches[0];
+            touchStartX = t.clientX;
+            touchStartY = t.clientY;
+            ignoreSwipe = Boolean(e.target.closest('.mobile-chapter-strip, .table-wrap, .filter-row, input, textarea, select'));
+        }, { passive: true });
+
+        deckStage.addEventListener('touchend', e => {
+            if (ignoreSwipe) return;
+            const t = e.changedTouches[0];
+            const dx = t.clientX - touchStartX;
+            const dy = t.clientY - touchStartY;
+            if (Math.abs(dx) > 65 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+                if (dx > 0) nextSlide();
+                else prevSlide();
+            }
+        }, { passive: true });
+
+        /* =========================================================
+           البطاقات التعليمية (16 بطاقة مع التقييم الذاتي والخلط)
+        ========================================================= */
+        const fcData = [
+            { id: 0, ch: '1', tag: 'الفصل الأول', q: 'ما هو الفضاء الإلكتروني؟', a: 'العالم الافتراضي الذي ينشأ عن طريق شبكات الحاسوب والإنترنت، أي البيئة الرقمية التي يتم فيها تبادل المعلومات والتفاعل بين الأفراد والأنظمة عبر الإنترنت.' },
+            { id: 1, ch: '1', tag: 'الفصل الأول', q: 'ما هي أخلاقيات الفضاء الإلكتروني (Cyberethics)؟', a: 'دراسة القضايا الأخلاقية والقانونية والاجتماعية المتعلقة بالتقنيات السيبرانية (Cybertechnology).' },
+            { id: 2, ch: '1', tag: 'الفصل الأول', q: 'ما المقصود بمخاوف «الأخ الأكبر» في المرحلة الأولى؟', a: 'خشية بعض الأشخاص في الولايات المتحدة أن تنشئ الحكومة الفيدرالية قاعدة بيانات وطنية تُخزّن فيها معلومات شخصية عن المواطنين كسجلات إلكترونية لمراقبة والسيطرة على تصرفاتهم.' },
+            { id: 3, ch: '1', tag: 'الفصل الأول', q: 'ما القضايا الأخلاقية الأربع الإضافية في المرحلة الثالثة (آخر سلايد 8)؟', a: '1) حرية التعبير (Free Speech)، 2) إخفاء الهوية (Anonymity)، 3) الاختصاص القضائي (Jurisdiction)، 4) الثقة (Trust).' },
+            { id: 4, ch: '1', tag: 'الفصل الأول', q: 'ما المقصود بالمرونة (Logical Malleability) والفراغات السياسية؟', a: 'المرونة: قابلية الحاسوب للبرمجة لأداء وظائف متعددة فتظهر إمكانيات جديدة للفعل البشري. الفراغات السياسية: عدم وجود قوانين أو سياسات واضحة للخيارات الجديدة.' },
+            { id: 5, ch: '1', tag: 'الفصل الأول', q: 'ما مستويات المنهجية الشاملة الثلاثة؟', a: '1) الكشف (علماء الحاسوب والاجتماعيون)، 2) النظري (الفلاسفة)، 3) التطبيق (تعاون جميع التخصصات).' },
+            { id: 6, ch: '2', tag: 'الفصل الثاني', q: 'ما الفرق بين المستوى الجزئي (Micro) والمستوى الكلي (Macro)؟', a: 'الجزئي: توجيهات ترشد أفعالنا واختياراتنا الفردية. الكلي: السياسات الاجتماعية والمعايير المجتمعية التي ترشد السلوك العام.' },
+            { id: 7, ch: '2', tag: 'الفصل الثاني', q: 'ما الفرق بين النفعية الفعلية والنفعية القاعدية؟', a: 'الفعلية تقيّم كل فعل بمفرده حسب نتائجه، أما القاعدية فتقيّم القاعدة العامة التي ينتمي إليها الفعل مما يمنع استغلال الأقلية لصالح الأغلبية.' },
+            { id: 8, ch: '2', tag: 'الفصل الثاني', q: 'ما هو الواجب القطعي في النظريات الإلزامية؟', a: 'التصرف دائمًا وفق قاعدة قابلة للتعميم عالميًا (Universalizable) تنطبق على الجميع بعدل وموضوعية دون استثناء، ومعاملة البشر كغايات لا كوسائل.' },
+            { id: 9, ch: '2', tag: 'الفصل الثاني', q: 'ما هي نظرية الشخصية الفضيلة (Virtue Ethics)؟', a: 'تركز على تطوير شخصية أخلاقية قوية والنمو والتعليم الأخلاقي بدلًا من الالتزام الصارم بالقواعد أو النتائج.' },
+            { id: 10, ch: '3', tag: 'الفصل الثالث', q: 'ما هي البرمجيات الحرجة للسلامة (Safety-Critical Software)؟', a: 'الأنظمة التي يمكن أن يكون لها تأثير مباشر يهدد الحياة مثل أنظمة الطائرات، المفاعلات النووية، الصواريخ، والعلاج الطبي.' },
+            { id: 11, ch: '3', tag: 'الفصل الثالث', q: 'ما هي الأغراض الستة لمدونات الأخلاقيات المهنية؟', a: 'تنظيم الأعضاء، الإلهام، التعليم، الإرشاد، المساءلة، والتنفيذ (التأديبي/الجزائي).' },
+            { id: 12, ch: '3', tag: 'الفصل الثالث', q: 'ما تعريف الإبلاغ عن المخالفات (Whistle-Blowing)؟', a: 'الإفصاح الطوعي عن معلومات غير عامة كاحتجاج أخلاقي من عضو أو عضو سابق في منظمة، خارج القنوات الرسمية، لجمهور مناسب، حول سلوك غير قانوني و/أو غير أخلاقي يعارض المصلحة العامة.' },
+            { id: 13, ch: '4', tag: 'الفصل الرابع', q: 'ما هي وجهات النظر الثلاث للخصوصية الشخصية؟', a: '1) خصوصية إمكانية الوصول، 2) خصوصية القرار، 3) الخصوصية المعلوماتية.' },
+            { id: 14, ch: '4', tag: 'الفصل الرابع', q: 'مما تتكون تقنية التعريف بموجات الراديو (RFID)؟', a: 'من وسم (Microchip لتخزين البيانات + هوائي يبث عبر موجات الراديو) وقارئ (هوائي استقبال + جهاز يحول الإشارة الراديوية التناظرية لصيغة حاسوبية).' },
+            { id: 15, ch: '4', tag: 'الفصل الرابع', q: 'ما الفرق بين NPI و PPI؟', a: 'NPI معلومات شخصية غير عامة سرية وحساسة (كالمالية والطبية) وتحظى بحماية قانونية، أما PPI فمعلومات شخصية عامة غير سرية (كمكان العمل والمدرسة ونوع السيارة).' }
+        ];
+
+        let activeFCFilter = 'all';
+        let activeFC = [...fcData];
+        let fcIdx = 0;
+
+        function updateFCMastery() {
+            const knownCount = fcData.filter(c => fcStatusMap[c.id] === 'known').length;
+            document.getElementById('fcMasteryBadge').textContent = `أتقنت: ${knownCount} / ${fcData.length}`;
+        }
+
+        function filterFC(ch, btn) {
+            activeFCFilter = ch;
+            if (ch === 'all') activeFC = [...fcData];
+            else if (ch === 'retry') activeFC = fcData.filter(c => fcStatusMap[c.id] === 'retry');
+            else activeFC = fcData.filter(c => c.ch === ch);
+
+            fcIdx = 0;
+            document.querySelectorAll('[data-fc-filter]').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            renderFC();
+        }
+
+        function shuffleFC() {
+            for (let i = activeFC.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeFC[i], activeFC[j]] = [activeFC[j], activeFC[i]];
+            }
+            fcIdx = 0;
+            renderFC();
+        }
+
+        function renderFC() {
+            document.getElementById('fcInner').classList.remove('flipped');
+            updateFCMastery();
+            const knowBtn = document.getElementById('fcKnowBtn');
+            const retryBtn = document.getElementById('fcRetryBtn');
+
+            if (!activeFC.length) {
+                document.getElementById('fcTag').textContent = 'المراجعة';
+                document.getElementById('fcFront').textContent = 'لا توجد بطاقات مؤشرة للمراجعة حاليًا';
+                document.getElementById('fcBack').textContent = 'أحسنت! يمكنك العودة إلى تصنيف «الكل» للمتابعة.';
+                document.getElementById('fcCount').textContent = '0 / 0';
+                knowBtn.classList.remove('active');
+                retryBtn.classList.remove('active');
+                return;
+            }
+            const c = activeFC[fcIdx];
+            document.getElementById('fcTag').textContent = c.tag;
+            document.getElementById('fcFront').textContent = c.q;
+            document.getElementById('fcBack').textContent = c.a;
+            document.getElementById('fcCount').textContent = `${fcIdx + 1} / ${activeFC.length}`;
+
+            const st = fcStatusMap[c.id];
+            knowBtn.classList.toggle('active', st === 'known');
+            retryBtn.classList.toggle('active', st === 'retry');
+        }
+
+        function gradeFC(status) {
+            if (!activeFC.length) return;
+            const card = activeFC[fcIdx];
+            fcStatusMap[card.id] = status;
+            writeStorage('cyberethics_fc_status', fcStatusMap);
+            if (activeFCFilter === 'retry' && status === 'known') {
+                activeFC = fcData.filter(c => fcStatusMap[c.id] === 'retry');
+                if (fcIdx >= activeFC.length) fcIdx = 0;
+                renderFC();
+                return;
+            }
+            nextFC();
+        }
+
+        function flipFC() { document.getElementById('fcInner').classList.toggle('flipped'); }
+        function nextFC() {
+            if (!activeFC.length) return;
+            fcIdx = (fcIdx + 1) % activeFC.length;
+            renderFC();
+        }
+        function prevFC() {
+            if (!activeFC.length) return;
+            fcIdx = (fcIdx - 1 + activeFC.length) % activeFC.length;
+            renderFC();
+        }
+        renderFC();
+
+        /* =========================================================
+           الاختبار الأكاديمي السريع (12 سؤالًا + فلترة + مؤقت + مراجعة الأخطاء)
+        ========================================================= */
+        const qData = [
+            { id: 0, ch: '1', q: 'في أي مرحلة تطويرية ظهرت مخاوف «الأخ الأكبر» وإنشاء قاعدة بيانات وطنية؟', opts: ['المرحلة الأولى (الخمسينيات والستينيات)', 'المرحلة الثانية (السبعينيات والثمانينيات)', 'المرحلة الثالثة (1990–الحاضر)', 'المرحلة الرابعة (الحاضر–المستقبل)'], ans: 0, exp: 'ظهرت مخاوف الأخ الأكبر خلال المرحلة الأولى (الحواسيب الكبيرة المستقلة).' },
+            { id: 1, ch: '1', q: 'ما القضايا الأخلاقية الأربع الإضافية التي برزت في المرحلة الثالثة (آخر سلايد 8)؟', opts: ['السرية، الأمان، القرصنة، البرمجة', 'حرية التعبير، إخفاء الهوية، الاختصاص القضائي، الثقة', 'النانو، الحيوية، اللاسلكي، الحواسيب', 'المساءلة، الإلهام، التعليم، التنفيذ'], ans: 1, exp: 'القضايا الأربع هي: حرية التعبير، إخفاء الهوية، الاختصاص القضائي، والثقة.' },
+            { id: 2, ch: '1', q: 'ما الخاصية المحورية للحاسوب التي تجعله قابلًا للبرمجة لأداء وظائف متعددة وتؤدي لفراغات سياسية؟', opts: ['المرونة (Logical Malleability)', 'المسؤولية المطلقة', 'مراقبة البيانات', 'التنظيم الذاتي'], ans: 0, exp: 'المرونة (Logical Malleability) هي الخاصية المحورية للتقنية الحاسوبية.' },
+            { id: 3, ch: '1', q: 'أي منظور يدرس السلوك الأخلاقي الفعلي للأشخاص والمجتمعات بالوصف والتحليل بدلًا من إصدار الأحكام؟', opts: ['المنظور المهني', 'المنظور الفلسفي', 'المنظور الوصفي/السوسيولوجي', 'المنظور القانوني'], ans: 2, exp: 'الأخلاقيات الوصفية/السوسيولوجية تدرس السلوك الفعلي للأشخاص والمجتمعات.' },
+            { id: 4, ch: '1', q: 'في المنهجية الشاملة، من يشارك في المستوى الأول «الكشف (Disclosure)»؟', opts: ['الفلاسفة فقط', 'علماء الحاسوب والعلماء الاجتماعيون', 'القضاة فقط', 'المسوّقون فقط'], ans: 1, exp: 'يشارك في مستوى الكشف علماء الحاسوب (لفهم التكنولوجيا) والعلماء الاجتماعيون (لتقييم التصميم).' },
+            { id: 5, ch: '2', q: 'ما المستوى الذي يضم السياسات الاجتماعية والمعايير المجتمعية التي ترشد السلوك العام؟', opts: ['المستوى الجزئي (Micro)', 'المستوى الكلي (Macro)', 'المستوى المهني', 'المستوى الوصفي'], ans: 1, exp: 'المستوى الكلي (Macro Level) يشمل السياسات الاجتماعية والمعايير المجتمعية.' },
+            { id: 6, ch: '2', q: 'أي نظرية تقيّم القاعدة العامة التي ينتمي إليها الفعل مما يمنع استغلال الأقلية في مثال «نوميريكا»؟', opts: ['النفعية الفعلية', 'النفعية القاعدية', 'العقد الاجتماعي', 'الشخصية الفضيلة'], ans: 1, exp: 'النفعية القاعدية تقيّم القاعدة العامة مما يمنع استغلال الأقلية لصالح الأغلبية.' },
+            { id: 7, ch: '2', q: 'مثال الطالب «بيل» والأستاذ «كانتينغ» يوضح مبدأ:', opts: ['الواجب القطعي وقابلية التعميم عالميًا', 'النفعية الفعلية', 'تنقيب الويب', 'مراقبة البيانات'], ans: 0, exp: 'يوضح المثال الواجب القطعي وقابلية تعميم القاعدة عالميًا (Universalizable).' },
+            { id: 8, ch: '3', q: 'أي مما يلي يُعد مثالًا مباشرًا على البرمجيات الحرجة للسلامة (Safety-Critical Software)؟', opts: ['برامج تحرير النصوص', 'أنظمة الطائرات والمفاعلات النووية والعلاج الطبي', 'تطبيقات الترفيه', 'محركات البحث'], ans: 1, exp: 'البرمجيات الحرجة للسلامة هي الأنظمة التي قد تهدد الحياة مباشرة كالطائرات والمفاعلات والعلاج الطبي.' },
+            { id: 9, ch: '3', q: 'أي مما يلي ليس من شروط السماح الأخلاقي الخمسة للإبلاغ عن المخالفات (Whistle-Blowing)؟', opts: ['وجود ضرر كبير وملحوظ للجمهور', 'استنفاد الإجراءات الداخلية حتى مجلس الإدارة', 'وجود أدلة موثقة تقنع مراقبًا عادلًا', 'تحقيق منفعة مالية شخصية للمبلّغ'], ans: 3, exp: 'الإبلاغ عن المخالفات هو احتجاج أخلاقي للمصلحة العامة وليس لتحقيق منفعة مالية شخصية.' },
+            { id: 10, ch: '4', q: 'تتكون تقنية التعريف بموجات الراديو (RFID) من:', opts: ['ملف نصي وقرص صلب', 'وسم (Microchip وهوائي) وقارئ (هوائي وجهاز تحويل تناظري)', 'كاميرا ومشرف غير مرئي', 'محرك بحث ومستودع بيانات'], ans: 1, exp: 'تتكون RFID من وسم (Microchip + هوائي) وقارئ (هوائي + جهاز تحويل الإشارة التناظرية).' },
+            { id: 11, ch: '4', q: 'تُصنّف المعلومات مثل مكان العمل والمدرسة ونوع السيارة ضمن:', opts: ['المعلومات الشخصية غير العامة (NPI)', 'المعلومات الشخصية العامة (PPI)', 'أدوات تعزيز الخصوصية (PETs)', 'البيانات الضخمة'], ans: 1, exp: 'المعلومات الشخصية العامة (PPI) ليست سرية ولا حساسة مثل مكان العمل والمدرسة ونوع السيارة.' }
+        ];
+
+        let qFilter = 'all';
+        let qShuffle = false;
+        let qTimerEnabled = false;
+        let qTimerInterval = null;
+        let qElapsedSec = 0;
+        let activeQuestions = [...qData];
+        let qIdx = 0;
+        let qScore = 0;
+        let qDone = false;
+        let qWrongAnswers = [];
+
+        function formatClock(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}:${s}`;
+        }
+
+        function stopQuizTimer() {
+            if (qTimerInterval) {
+                clearInterval(qTimerInterval);
+                qTimerInterval = null;
+            }
+        }
+
+        function startQuizTimerIfEnabled() {
+            stopQuizTimer();
+            const badge = document.getElementById('qTimerBadge');
+            if (!qTimerEnabled) {
+                badge.style.display = 'none';
+                return;
+            }
+            qElapsedSec = 0;
+            badge.style.display = 'inline-flex';
+            badge.textContent = '00:00';
+            qTimerInterval = setInterval(() => {
+                qElapsedSec++;
+                badge.textContent = formatClock(qElapsedSec);
+            }, 1000);
+        }
+
+        function toggleQuizTimer() {
+            qTimerEnabled = !qTimerEnabled;
+            document.getElementById('qTimerToggleBtn').classList.toggle('active', qTimerEnabled);
+            restartQ();
+        }
+
+        function toggleQuizShuffle() {
+            qShuffle = !qShuffle;
+            document.getElementById('qShuffleBtn').classList.toggle('active', qShuffle);
+            restartQ();
+        }
+
+        function setQuizFilter(ch, btn) {
+            qFilter = ch;
+            document.querySelectorAll('[data-q-filter]').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            restartQ();
+        }
+
+        function buildActiveQuestions(customList) {
+            let list = customList ? [...customList] : (qFilter === 'all' ? [...qData] : qData.filter(item => item.ch === qFilter));
+            if (qShuffle) {
+                for (let i = list.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [list[i], list[j]] = [list[j], list[i]];
+                }
+            }
+            activeQuestions = list;
+        }
+
+        function renderQ() {
+            qDone = false;
+            const item = activeQuestions[qIdx];
+            document.getElementById('qProg').textContent = `QUESTION ${qIdx + 1} / ${activeQuestions.length}`;
+            document.getElementById('qScore').textContent = `النتيجة: ${qScore}`;
+            document.getElementById('qProgressFill').style.width = `${Math.round(((qIdx + 1) / activeQuestions.length) * 100)}%`;
+            document.getElementById('qText').textContent = item.q;
+            const fb = document.getElementById('qFb');
+            fb.className = 'quiz-fb'; fb.textContent = '';
+            document.getElementById('qNext').style.display = 'none';
+            const opts = document.getElementById('qOpts');
+            opts.innerHTML = '';
+            item.opts.forEach((o, i) => {
+                const b = document.createElement('button');
+                b.type = 'button'; b.className = 'quiz-opt'; b.textContent = o;
+                b.onclick = () => checkQ(i, b);
+                opts.appendChild(b);
+            });
+        }
+
+        function checkQ(sel, btn) {
+            if (qDone) return;
+            qDone = true;
+            const item = activeQuestions[qIdx];
+            const all = document.querySelectorAll('#qOpts .quiz-opt');
+            all.forEach(b => b.disabled = true);
+            const fb = document.getElementById('qFb');
+            if (sel === item.ans) {
+                qScore++;
+                btn.classList.add('correct');
+                fb.className = 'quiz-fb show ok';
+                fb.textContent = `✓ إجابة صحيحة — ${item.exp}`;
+            } else {
+                btn.classList.add('wrong');
+                all[item.ans].classList.add('correct');
+                fb.className = 'quiz-fb show err';
+                fb.textContent = `✗ إجابة غير صحيحة — ${item.exp}`;
+                qWrongAnswers.push({
+                    item,
+                    chosenText: item.opts[sel],
+                    correctText: item.opts[item.ans]
+                });
+            }
+            document.getElementById('qScore').textContent = `النتيجة: ${qScore}`;
+            const nb = document.getElementById('qNext');
+            nb.textContent = qIdx === activeQuestions.length - 1 ? 'عرض النتيجة النهائية' : 'السؤال التالي';
+            nb.style.display = 'inline-flex';
+        }
+
+        function nextQ() {
+            qIdx++;
+            if (qIdx < activeQuestions.length) {
+                renderQ();
+                return;
+            }
+            stopQuizTimer();
+            document.getElementById('quizBox').style.display = 'none';
+            document.getElementById('quizRes').style.display = 'block';
+            const total = activeQuestions.length;
+            const pct = Math.round((qScore / total) * 100);
+            document.getElementById('qFinalBadge').textContent = `${qScore} / ${total} (${pct}%)`;
+            const timeTxt = qTimerEnabled ? ` · الزمن المستغرق: ${formatClock(qElapsedSec)}` : '';
+            document.getElementById('qFinalTitle').textContent = pct === 100 ? 'علامة كاملة! جاهز للامتحان' : 'اكتمل الاختبار بنجاح';
+            document.getElementById('qFinalMsg').textContent =
+                (pct >= 85 ? 'أداء ممتاز جدًا! إتقان عالٍ لمحاور المساق.' : pct >= 60 ? 'أداء جيد جدًا، راجع الأخطاء أدناه لتثبيت النقاط الدقيقة.' : 'يُنصح بمراجعة الشرائح ثم إعادة الأسئلة الخاطئة.') + timeTxt;
+
+            const retryBtn = document.getElementById('qRetryWrongBtn');
+            const wrongList = document.getElementById('qWrongList');
+            wrongList.innerHTML = '';
+
+            if (qWrongAnswers.length) {
+                retryBtn.style.display = 'inline-flex';
+                const heading = document.createElement('div');
+                heading.style.cssText = 'color:#FFFFFF;font-weight:700;font-size:0.95rem;margin-top:6px;';
+                heading.textContent = `مراجعة الأخطاء (${qWrongAnswers.length})`;
+                wrongList.appendChild(heading);
+
+                qWrongAnswers.forEach(w => {
+                    const card = document.createElement('div');
+                    card.className = 'wrong-review-item';
+                    card.innerHTML = `
+                        <div style="color:#FFFFFF;font-weight:700;">${w.item.q}</div>
+                        <div style="color:#FECACA;">إجابتك: ${w.chosenText}</div>
+                        <div style="color:#A7F3D0;">الإجابة الصحيحة: ${w.correctText}</div>
+                        <div style="color:var(--text-muted);">${w.item.exp}</div>
+                    `;
+                    wrongList.appendChild(card);
+                });
+            } else {
+                retryBtn.style.display = 'none';
+            }
+        }
+
+        function retryWrongQuestions() {
+            if (!qWrongAnswers.length) return;
+            const missed = qWrongAnswers.map(w => w.item);
+            restartQ(missed);
+        }
+
+        function restartQ(customList) {
+            buildActiveQuestions(customList);
+            qIdx = 0;
+            qScore = 0;
+            qWrongAnswers = [];
+            document.getElementById('quizRes').style.display = 'none';
+            document.getElementById('quizBox').style.display = 'block';
+            startQuizTimerIfEnabled();
+            renderQ();
+        }
+
+        restartQ();
+        updateUI();
+    </script>
+</body>
+</html>
